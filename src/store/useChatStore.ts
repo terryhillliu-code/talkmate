@@ -7,6 +7,7 @@ interface ChatState {
   isThinking: boolean;      // AI 是否正在生成回复
   isListening: boolean;     // 麦克风是否在收音
   currentSessionId: string | null;  // 当前会话 ID
+  draftText: string;        // 破冰引导填充的草稿文本
 
   // Actions
   addMessage: (msg: Omit<Message, 'id' | 'timestamp'>) => void;
@@ -17,6 +18,7 @@ interface ChatState {
   clearHistory: () => void;
   setMessages: (messages: Message[]) => void;  // 恢复对话时使用
   setSessionId: (id: string | null) => void;
+  setDraftText: (text: string) => void;  // 设置草稿文本
 
   // 获取最近 N 轮对话（用于发送给 AI 作为上下文）
   getRecentMessages: (count: number) => Message[];
@@ -27,6 +29,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   isThinking: false,
   isListening: false,
   currentSessionId: null,
+  draftText: '',
 
   addMessage: (msg) => set((state) => ({
     messages: [
@@ -58,6 +61,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
   setMessages: (messages) => set({ messages }),
 
   setSessionId: (id) => set({ currentSessionId: id }),
+
+  setDraftText: (text) => set({ draftText: text }),
 
   getRecentMessages: (count) => {
     const { messages } = get();

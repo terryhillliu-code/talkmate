@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useChatStore } from '@/store/useChatStore';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 import { useAchievements } from '@/hooks/useAchievements';
@@ -80,7 +80,18 @@ export function InputArea({ onSend, onAchievementUnlocked }: InputAreaProps) {
     getRecentMessages,
     currentSessionId,
     setSessionId,
+    draftText,
+    setDraftText,
   } = useChatStore();
+
+  // 监听 draftText 变化，填充到输入框
+  useEffect(() => {
+    if (draftText) {
+      setInput(draftText);
+      setDraftText('');
+      textareaRef.current?.focus();
+    }
+  }, [draftText, setDraftText]);
 
   // 成就系统
   const { checkAndUnlock, updateConsecutiveCorrect } = useAchievements();
