@@ -138,16 +138,29 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              {/* 深色模式（暂时只显示） */}
-              <div className="bg-slate-800 rounded-xl p-4 flex items-center justify-between">
-                <div>
+              {/* 深色模式切换 */}
+              <button
+                onClick={() => updateSettings({ darkMode: !settings.darkMode })}
+                className="w-full bg-slate-800 rounded-xl p-4 flex items-center justify-between hover:bg-slate-750 transition-colors border border-slate-700"
+              >
+                <div className="text-left">
                   <p className="text-slate-300">深色模式</p>
-                  <p className="text-xs text-slate-500">当前已开启</p>
+                  <p className="text-xs text-slate-500">
+                    {settings.darkMode ? '当前已开启' : '当前已关闭'}
+                  </p>
                 </div>
-                <div className="w-12 h-6 bg-indigo-600 rounded-full relative">
-                  <div className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full" />
+                <div
+                  className={`w-12 h-6 rounded-full relative transition-colors ${
+                    settings.darkMode ? 'bg-indigo-600' : 'bg-slate-600'
+                  }`}
+                >
+                  <div
+                    className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${
+                      settings.darkMode ? 'right-1' : 'left-1'
+                    }`}
+                  />
                 </div>
-              </div>
+              </button>
             </section>
 
             {/* 区域二：家长入口 */}

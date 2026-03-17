@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { challenges, getChallengesByCategory } from '@/data/challenges';
 import { Challenge, AIResponse } from '@/lib/types';
+import { useTextToSpeech } from '@/hooks/useTextToSpeech';
+import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 
 // 分类配置
 const categories = [
@@ -32,6 +34,29 @@ export default function ChallengePage() {
   const [aiFeedback, setAiFeedback] = useState<AIResponse | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
+
+  // TTS 朗读功能
+  const { isSupported: ttsSupported, isSpeaking, speak, stop } = useTextToSpeech();
+
+  // 语音输入功能
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { isSupported: speechSupported, isListening, transcript, startListening, stopListening } =
+    useSpeechRecognition({
+      onResult: (text) => {
+        setUserAnswer(text);
+        textareaRef.current?.focus();
+      },
+    });
+
+  // 播放/停止场景朗读
+  const handlePlayScenario = () => {
+    if (!selectedChallenge) return;
+    if (isSpeaking) {
+      stop();
+    } else {
+      speak(selectedChallenge.scenario);
+    }
+  };
 
   // 筛选后的挑战列表
   const filteredChallenges =
@@ -186,7 +211,22 @@ export default function ChallengePage() {
             <div className="p-4 space-y-4">
               {/* 场景描述 */}
               <div className="bg-slate-900/50 rounded-xl p-4">
-                <p className="text-slate-200 leading-relaxed">{selectedChallenge.scenario}</p>
+                <div className="flex items-start gap-3">
+                  <p className="flex-1 text-slate-200 leading-relaxed">{selectedChallenge.scenario}</p>
+                  {ttsSupported && (
+                    <button
+                      onClick={handlePlayScenario}
+                      className={`flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full transition-colors ${
+                        isSpeaking
+                          ? 'bg-indigo-500 text-white'
+                          : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
+                      }`}
+                      title={isSpeaking ? '停止朗读' : '朗读场景'}
+                    >
+                      {isSpeaking ? '⏹️' : '🔊'}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* 提示区域 */}
@@ -206,13 +246,37 @@ export default function ChallengePage() {
 
               {/* 输入区域 */}
               <div>
-                <textarea
-                  value={userAnswer}
-                  onChange={(e) => setUserAnswer(e.target.value)}
-                  placeholder="写下你的回答..."
-                  className="w-full h-32 bg-slate-900 border border-slate-700 rounded-xl p-3 text-slate-100 placeholder-slate-500 resize-none focus:outline-none focus:border-indigo-500"
-                  disabled={isSubmitting}
-                />
+                <div className="relative">
+                  <textarea
+                    ref={textareaRef}
+                    value={isListening && transcript ? transcript : userAnswer}
+                    onChange={(e) => setUserAnswer(e.target.value)}
+                    placeholder={isListening ? '我在听...' : speechSupported ? '写下你的回答，或按住🎤说话...' : '写下你的回答...'}
+                    className={`w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-slate-100 placeholder-slate-500 resize-none focus:outline-none focus:border-indigo-500 ${
+                      speechSupported ? 'pr-14' : ''
+                    }`}
+                    style={{ height: '8rem' }}
+                    disabled={isSubmitting}
+                  />
+                  {/* 语音输入按钮 */}
+                  {speechSupported && (
+                    <button
+                      type="button"
+                      onPointerDown={startListening}
+                      onPointerUp={stopListening}
+                      onPointerLeave={stopListening}
+                      className={`absolute right-3 bottom-3 w-10 h-10 flex items-center justify-center rounded-full transition-all ${
+                        isListening
+                          ? 'bg-red-500 animate-pulse'
+                          : 'bg-slate-700 hover:bg-slate-600'
+                      }`}
+                      disabled={isSubmitting}
+                      title={isListening ? '正在听...' : '按住说话'}
+                    >
+                      🎤
+                    </button>
+                  )}
+                </div>
                 <button
                   onClick={handleSubmit}
                   disabled={!userAnswer.trim() || isSubmitting}

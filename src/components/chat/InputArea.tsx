@@ -106,22 +106,28 @@ export function InputArea({ onSend }: InputAreaProps) {
   };
 
   const canSend = input.trim().length > 0 && !isThinking;
+  const showProminentMic = speechSupported && !canSend; // 输入框为空时麦克风更突出
 
   return (
     <div className="flex items-end gap-2 bg-slate-800 rounded-2xl border border-slate-700 p-2">
-      {/* 麦克风按钮 */}
+      {/* 麦克风按钮 - 更明显的设计 */}
       {speechSupported && (
         <button
           type="button"
           onPointerDown={startListening}
           onPointerUp={stopListening}
           onPointerLeave={stopListening}
-          className={`flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full transition-colors ${
-            isListening ? 'bg-red-500 animate-pulse' : 'bg-slate-700 hover:bg-slate-600'
+          className={`flex-shrink-0 flex items-center justify-center rounded-full transition-all ${
+            isListening
+              ? 'w-12 h-12 bg-red-500 animate-pulse'
+              : showProminentMic
+                ? 'w-12 h-12 bg-indigo-600 hover:bg-indigo-500'
+                : 'w-10 h-10 bg-slate-700 hover:bg-slate-600'
           }`}
           disabled={isThinking}
+          title={isListening ? '正在听...' : '按住说话'}
         >
-          🎤
+          <span className={isListening || showProminentMic ? 'text-xl' : 'text-base'}>🎤</span>
         </button>
       )}
 
@@ -132,7 +138,7 @@ export function InputArea({ onSend }: InputAreaProps) {
         onChange={(e) => setInput(e.target.value)}
         onInput={adjustHeight}
         onKeyDown={handleKeyDown}
-        placeholder={isListening ? '我在听...' : '输入消息...'}
+        placeholder={isListening ? '我在听...' : speechSupported ? '输入消息，或按住🎤说话...' : '输入消息...'}
         className="flex-1 bg-transparent outline-none resize-none text-slate-100 placeholder-slate-500 min-h-[40px] max-h-32 py-2 px-1"
         rows={1}
         disabled={isThinking}
