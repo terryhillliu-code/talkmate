@@ -1,5 +1,7 @@
 'use client';
 
+'use client';
+
 import { useState, useRef, useCallback } from 'react';
 import { useChatStore } from '@/store/useChatStore';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
