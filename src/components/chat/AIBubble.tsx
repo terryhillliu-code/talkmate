@@ -33,15 +33,15 @@ export function AIBubble({ message }: AIBubbleProps) {
   };
 
   return (
-    <div className="flex flex-col items-start gap-2 max-w-[85%]">
+    <div className="self-start max-w-[85%]">
       {/* 主气泡 */}
-      <div className="bg-slate-800 rounded-2xl rounded-tl-sm border border-slate-700/50 px-4 py-3">
-        <p className="text-slate-100 leading-relaxed">{message.content}</p>
+      <div className="bg-slate-800 text-slate-100 rounded-2xl rounded-tl-sm border border-slate-700/50 px-4 py-3 shadow-sm">
+        <p className="leading-relaxed">{message.content}</p>
       </div>
 
       {/* 折叠纠正卡片入口 */}
       {hasCorrection && (
-        <div className="w-full">
+        <div className="mt-2">
           <button
             onClick={handleExpandToggle}
             className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"

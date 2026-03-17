@@ -46,7 +46,7 @@ export function MessageList() {
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
       {messages.map((message) =>
         message.role === 'user' ? (
           <UserBubble key={message.id} message={message} />
@@ -54,6 +54,6 @@ export function MessageList() {
           <AIBubble key={message.id} message={message} />
         )
       )}
-    </>
+    </div>
   );
 }
