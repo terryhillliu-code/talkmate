@@ -32,11 +32,11 @@ export function AchievementToast({ achievement, onClose }: AchievementToastProps
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
       }`}
     >
-      <div className="bg-indigo-600/90 backdrop-blur-sm rounded-xl px-5 py-3 shadow-lg border border-indigo-400/30 flex items-center gap-3 min-w-[280px]">
+      <div className="bg-gradient-to-r from-purple-500 to-fuchsia-500 rounded-xl px-5 py-3 shadow-lg border border-purple-400/30 flex items-center gap-3 min-w-[280px]">
         <span className="text-3xl">{achievement.icon}</span>
         <div>
           <p className="text-white font-medium">{achievement.name}</p>
-          <p className="text-indigo-200 text-sm">{achievement.description}</p>
+          <p className="text-purple-100 text-sm">{achievement.description}</p>
         </div>
       </div>
     </div>

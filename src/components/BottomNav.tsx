@@ -13,7 +13,7 @@ export default function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex-none w-full bg-slate-900/80 backdrop-blur-xl border-t border-white/10 shadow-[0_-4px_20px_rgba(0,0,0,0.3)]">
+    <nav className="flex-none w-full bg-white/70 backdrop-blur-xl border-t border-purple-100 shadow-[0_-4px_20px_rgba(168,85,247,0.15)]">
       <div className="flex justify-around items-center h-14 pb-[env(safe-area-inset-bottom)]">
         {tabs.map((tab) => {
           const isActive = pathname === tab.href || pathname.startsWith(tab.href + "/");
@@ -23,8 +23,8 @@ export default function BottomNav() {
               href={tab.href}
               className={`flex flex-col items-center justify-center py-1 px-4 transition-all ${
                 isActive
-                  ? "text-indigo-400 drop-shadow-[0_0_8px_rgba(129,140,248,0.5)]"
-                  : "text-slate-500 hover:text-slate-300"
+                  ? "text-purple-600 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]"
+                  : "text-slate-400 hover:text-purple-400"
               }`}
             >
               <span className="text-xl">{tab.icon}</span>

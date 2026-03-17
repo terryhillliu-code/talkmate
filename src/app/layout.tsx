@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: "#a855f7",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -31,9 +31,9 @@ export default function RootLayout({
       <head>
         <link rel="apple-touch-icon" href="/icon.svg" />
       </head>
-      <body className="bg-slate-950 text-slate-100 antialiased">
+      <body className="bg-gradient-to-b from-purple-50 to-fuchsia-50 text-slate-800 antialiased">
         {/* 居中的移动端容器 */}
-        <div className="mx-auto w-full max-w-2xl h-dvh bg-slate-900 relative shadow-2xl overflow-hidden flex flex-col">
+        <div className="mx-auto w-full max-w-2xl h-dvh bg-white/90 border-x border-purple-100 relative shadow-2xl overflow-hidden flex flex-col">
           <main className="flex-1 overflow-hidden relative">
             {children}
           </main>

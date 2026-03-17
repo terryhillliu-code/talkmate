@@ -231,7 +231,7 @@ export function InputArea({ onSend, onAchievementUnlocked }: InputAreaProps) {
   const showProminentMic = speechSupported && !canSend; // 输入框为空时麦克风更突出
 
   return (
-    <div className="flex items-end gap-2 bg-slate-800/90 backdrop-blur-md rounded-[1.5rem] border border-white/10 p-2">
+    <div className="flex items-end gap-2 bg-white rounded-[2rem] shadow-lg border border-purple-100 p-2">
       {/* 麦克风按钮 - 圆润设计 */}
       {speechSupported && (
         <button
@@ -243,8 +243,8 @@ export function InputArea({ onSend, onAchievementUnlocked }: InputAreaProps) {
             isListening
               ? 'w-12 h-12 bg-red-500 animate-pulse'
               : showProminentMic
-                ? 'w-12 h-12 bg-indigo-600 hover:bg-indigo-500'
-                : 'w-10 h-10 bg-slate-700/50 hover:bg-slate-600'
+                ? 'w-12 h-12 bg-purple-500 hover:bg-purple-600'
+                : 'w-10 h-10 bg-purple-100 hover:bg-purple-200 text-purple-600'
           }`}
           disabled={isThinking}
           title={isListening ? '正在听...' : '按住说话'}
@@ -261,7 +261,7 @@ export function InputArea({ onSend, onAchievementUnlocked }: InputAreaProps) {
         onInput={adjustHeight}
         onKeyDown={handleKeyDown}
         placeholder={isListening ? '我在听...' : speechSupported ? '输入消息，或按住🎤说话...' : '输入消息...'}
-        className="flex-1 bg-transparent outline-none resize-none text-slate-100 placeholder-slate-500 min-h-[40px] max-h-32 py-2 px-1"
+        className="flex-1 bg-transparent outline-none resize-none text-slate-800 placeholder-slate-400 min-h-[40px] max-h-32 py-2 px-1"
         rows={1}
         disabled={isThinking}
       />
@@ -273,8 +273,8 @@ export function InputArea({ onSend, onAchievementUnlocked }: InputAreaProps) {
         disabled={!canSend}
         className={`flex-shrink-0 h-10 px-5 flex items-center justify-center rounded-full transition-all ${
           canSend
-            ? 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/25'
-            : 'bg-slate-700/50 text-slate-500'
+            ? 'bg-purple-500 text-white hover:bg-purple-600 shadow-lg shadow-purple-500/25'
+            : 'bg-slate-100 text-slate-400'
         }`}
       >
         发送

@@ -231,14 +231,14 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-slate-900 text-slate-100">
+    <div className="flex flex-col h-full overflow-hidden bg-gradient-to-b from-purple-50 to-fuchsia-50 text-slate-800">
       {/* 顶部导航 */}
-      <header className="flex-none h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-white/5">
-        <h1 className="text-lg font-semibold">⚙️ 设置</h1>
+      <header className="flex-none h-14 flex items-center px-4 bg-white/80 backdrop-blur border-b border-purple-100">
+        <h1 className="text-lg font-semibold text-purple-900">⚙️ 设置</h1>
         {isParentMode && (
           <button
             onClick={() => setIsParentMode(false)}
-            className="ml-auto text-sm text-indigo-400 hover:text-indigo-300"
+            className="ml-auto text-sm text-purple-600 hover:text-purple-700"
           >
             退出家长模式
           </button>
@@ -251,23 +251,23 @@ export default function SettingsPage() {
           <>
             {/* 区域一：孩子可见设置 */}
             <section className="space-y-4">
-              <h2 className="text-sm text-slate-400 font-medium">个人设置</h2>
+              <h2 className="text-sm text-slate-500 font-medium">个人设置</h2>
 
               {/* 昵称设置 */}
-              <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
-                <label className="block text-sm text-slate-300 mb-2">昵称</label>
+              <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm">
+                <label className="block text-sm text-slate-600 mb-2">昵称</label>
                 <input
                   type="text"
                   value={settings.nickname}
                   onChange={(e) => updateSettings({ nickname: e.target.value })}
                   placeholder="输入你的昵称"
-                  className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-all"
+                  className="w-full bg-purple-50 border border-purple-200 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-purple-400 transition-all"
                 />
               </div>
 
               {/* 主题色 */}
-              <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
-                <label className="block text-sm text-slate-300 mb-3">主题色</label>
+              <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm">
+                <label className="block text-sm text-slate-600 mb-3">主题色</label>
                 <div className="flex gap-3">
                   {themeColors.map((color) => (
                     <button
@@ -275,7 +275,7 @@ export default function SettingsPage() {
                       onClick={() => updateSettings({ theme: color.key })}
                       className={`w-12 h-12 rounded-full ${color.bgClass} transition-all ${
                         settings.theme === color.key
-                          ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-900 shadow-lg'
+                          ? 'ring-2 ring-purple-400 ring-offset-2 ring-offset-white shadow-lg'
                           : 'opacity-60 hover:opacity-100'
                       }`}
                       title={color.label}
@@ -287,21 +287,21 @@ export default function SettingsPage() {
               {/* 深色模式切换 */}
               <button
                 onClick={() => updateSettings({ darkMode: !settings.darkMode })}
-                className="w-full bg-white/5 rounded-2xl p-4 flex items-center justify-between hover:bg-white/10 transition-all border border-white/5"
+                className="w-full bg-white rounded-2xl p-4 flex items-center justify-between hover:bg-purple-50 transition-all border border-purple-100 shadow-sm"
               >
                 <div className="text-left">
-                  <p className="text-slate-300">深色模式</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-slate-700">深色模式</p>
+                  <p className="text-xs text-slate-400">
                     {settings.darkMode ? '当前已开启' : '当前已关闭'}
                   </p>
                 </div>
                 <div
                   className={`w-12 h-6 rounded-full relative transition-colors ${
-                    settings.darkMode ? 'bg-indigo-600' : 'bg-slate-600'
+                    settings.darkMode ? 'bg-purple-500' : 'bg-slate-200'
                   }`}
                 >
                   <div
-                    className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${
+                    className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all shadow ${
                       settings.darkMode ? 'right-1' : 'left-1'
                     }`}
                   />
@@ -311,51 +311,51 @@ export default function SettingsPage() {
 
             {/* 区域二：家长入口 */}
             <section className="space-y-4">
-              <h2 className="text-sm text-slate-400 font-medium">家长专区</h2>
+              <h2 className="text-sm text-slate-500 font-medium">家长专区</h2>
               <button
                 onClick={() => setShowParentPanel(true)}
-                className="w-full bg-gradient-to-r from-slate-800 to-slate-900 rounded-2xl p-4 text-left hover:border-orange-500/50 transition-all border border-orange-500/20"
+                className="w-full bg-purple-50 rounded-2xl p-4 text-left hover:bg-purple-100 transition-all border border-purple-200 shadow-sm"
               >
                 <span className="text-lg">🔐</span>
-                <span className="ml-2 text-orange-200/80">家长入口</span>
+                <span className="ml-2 text-purple-700">家长入口</span>
               </button>
             </section>
           </>
         ) : (
-          /* 家长面板 */
+          /* 家长面板 - 明亮主题 */
           <section className="space-y-4">
-            <h2 className="text-sm text-slate-400 font-medium">成长报告</h2>
+            <h2 className="text-sm text-slate-500 font-medium">成长报告</h2>
 
             {/* 练习统计卡片 */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="bg-slate-800 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-indigo-400">{stats.totalDays}</p>
-                <p className="text-xs text-slate-400">总练习天数</p>
+              <div className="bg-white rounded-xl p-3 text-center border border-purple-100 shadow-sm">
+                <p className="text-2xl font-bold text-purple-600">{stats.totalDays}</p>
+                <p className="text-xs text-slate-500">总练习天数</p>
               </div>
-              <div className="bg-slate-800 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-emerald-400">{stats.currentStreak}</p>
-                <p className="text-xs text-slate-400">当前连胜</p>
+              <div className="bg-white rounded-xl p-3 text-center border border-purple-100 shadow-sm">
+                <p className="text-2xl font-bold text-emerald-500">{stats.currentStreak}</p>
+                <p className="text-xs text-slate-500">当前连胜</p>
               </div>
-              <div className="bg-slate-800 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-amber-400">{stats.longestStreak}</p>
-                <p className="text-xs text-slate-400">最长连胜</p>
+              <div className="bg-white rounded-xl p-3 text-center border border-purple-100 shadow-sm">
+                <p className="text-2xl font-bold text-amber-500">{stats.longestStreak}</p>
+                <p className="text-xs text-slate-500">最长连胜</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-slate-800 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-slate-100">{stats.totalSessions}</p>
-                <p className="text-xs text-slate-400">总对话轮数</p>
+              <div className="bg-white rounded-xl p-3 text-center border border-purple-100 shadow-sm">
+                <p className="text-2xl font-bold text-slate-800">{stats.totalSessions}</p>
+                <p className="text-xs text-slate-500">总对话轮数</p>
               </div>
-              <div className="bg-slate-800 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-slate-100">{practiceStats.completedChallenges}</p>
-                <p className="text-xs text-slate-400">完成挑战数</p>
+              <div className="bg-white rounded-xl p-3 text-center border border-purple-100 shadow-sm">
+                <p className="text-2xl font-bold text-slate-800">{practiceStats.completedChallenges}</p>
+                <p className="text-xs text-slate-500">完成挑战数</p>
               </div>
             </div>
 
             {/* 表达质量趋势 */}
-            <div className="bg-slate-800 rounded-xl p-4">
-              <label className="block text-sm text-slate-300 mb-3">表达质量趋势</label>
+            <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-sm">
+              <label className="block text-sm text-slate-600 mb-3">表达质量趋势</label>
               {recentSessions.length > 0 ? (
                 <div className="flex items-end justify-between gap-2 h-32">
                   {recentSessions.map((session, index) => {
@@ -370,19 +370,19 @@ export default function SettingsPage() {
                             style={{ height: `${heightPercent}%` }}
                           />
                         </div>
-                        <span className="text-xs text-slate-500 mt-1">{formatDateDisplay(session.date)}</span>
+                        <span className="text-xs text-slate-400 mt-1">{formatDateDisplay(session.date)}</span>
                       </div>
                     );
                   })}
                 </div>
               ) : (
-                <p className="text-slate-500 text-sm text-center py-6">暂无练习数据</p>
+                <p className="text-slate-400 text-sm text-center py-6">暂无练习数据</p>
               )}
             </div>
 
             {/* 常见问题类型 */}
-            <div className="bg-slate-800 rounded-xl p-4">
-              <label className="block text-sm text-slate-300 mb-3">练习重点</label>
+            <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-sm">
+              <label className="block text-sm text-slate-600 mb-3">练习重点</label>
               {Object.values(practiceStats.errorCounts).some(v => v > 0) ? (
                 <div className="space-y-3">
                   {Object.entries(practiceStats.errorCounts)
@@ -394,12 +394,12 @@ export default function SettingsPage() {
                       return (
                         <div key={tag}>
                           <div className="flex justify-between text-sm mb-1">
-                            <span className="text-slate-300">正在练习：{errorTagLabels[tag as ErrorTag]}</span>
-                            <span className="text-slate-500">{count}次</span>
+                            <span className="text-slate-700">正在练习：{errorTagLabels[tag as ErrorTag]}</span>
+                            <span className="text-slate-400">{count}次</span>
                           </div>
-                          <div className="h-2 bg-slate-900 rounded-full overflow-hidden">
+                          <div className="h-2 bg-purple-100 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-indigo-500 rounded-full transition-all"
+                              className="h-full bg-purple-500 rounded-full transition-all"
                               style={{ width: `${percent}%` }}
                             />
                           </div>
@@ -408,48 +408,48 @@ export default function SettingsPage() {
                     })}
                 </div>
               ) : (
-                <p className="text-slate-500 text-sm text-center py-4">表现出色，继续保持！</p>
+                <p className="text-slate-400 text-sm text-center py-4">表现出色，继续保持！</p>
               )}
             </div>
 
             {/* 最近对话记录 */}
-            <div className="bg-slate-800 rounded-xl p-4">
-              <label className="block text-sm text-slate-300 mb-3">最近对话</label>
+            <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-sm">
+              <label className="block text-sm text-slate-600 mb-3">最近对话</label>
               {sessions.length > 0 ? (
                 <div className="space-y-2">
                   {sessions.slice(0, 5).map((session) => (
-                    <div key={session.id} className="bg-slate-900/50 rounded-lg">
+                    <div key={session.id} className="bg-purple-50 rounded-lg border border-purple-100">
                       <button
                         onClick={() => setExpandedSessionId(expandedSessionId === session.id ? null : session.id)}
                         className="w-full p-3 flex justify-between items-center text-left"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-sm text-slate-300">
+                          <span className="text-sm text-slate-600">
                             {new Date(session.date).toLocaleDateString('zh-CN')}
                           </span>
-                          <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-400">
+                          <span className="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-600">
                             {session.type === 'challenge' ? '挑战' : '聊天'}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-slate-500">{session.summary.totalRounds}轮</span>
-                          <span className="text-sm font-medium text-indigo-400">
+                          <span className="text-xs text-slate-400">{session.summary.totalRounds}轮</span>
+                          <span className="text-sm font-medium text-purple-600">
                             {session.summary.avgQualityScore.toFixed(1)}分
                           </span>
-                          <span className="text-slate-500 text-xs">{expandedSessionId === session.id ? '▼' : '▶'}</span>
+                          <span className="text-slate-400 text-xs">{expandedSessionId === session.id ? '▼' : '▶'}</span>
                         </div>
                       </button>
                       {expandedSessionId === session.id && (
-                        <div className="px-3 pb-3 space-y-2 border-t border-slate-700 pt-2">
+                        <div className="px-3 pb-3 space-y-2 border-t border-purple-100 pt-2">
                           {session.messages.filter(m => m.role === 'user').slice(0, 3).map((msg, idx) => {
                             const aiMsg = session.messages.find(
                               m => m.role === 'assistant' && m.timestamp > msg.timestamp
                             );
                             return (
                               <div key={msg.id} className="text-sm">
-                                <div className="text-slate-300">💬 {msg.content}</div>
+                                <div className="text-slate-700">💬 {msg.content}</div>
                                 {aiMsg?.aiData?.model_sentence && (
-                                  <div className="text-slate-500 text-xs mt-1 pl-4">
+                                  <div className="text-slate-400 text-xs mt-1 pl-4">
                                     💡 {aiMsg.aiData.model_sentence}
                                   </div>
                                 )}
@@ -462,19 +462,19 @@ export default function SettingsPage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-slate-500 text-sm text-center py-4">暂无对话记录</p>
+                <p className="text-slate-400 text-sm text-center py-4">暂无对话记录</p>
               )}
             </div>
 
             {/* 周报 */}
-            <div className="bg-slate-800 rounded-xl p-4">
-              <label className="block text-sm text-slate-300 mb-2">本周小结</label>
-              <p className="text-slate-100 text-sm leading-relaxed">{weeklyReport}</p>
+            <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-sm">
+              <label className="block text-sm text-slate-600 mb-2">本周小结</label>
+              <p className="text-slate-700 text-sm leading-relaxed">{weeklyReport}</p>
             </div>
 
             {/* 兴趣配置 */}
-            <div className="bg-slate-800 rounded-xl p-4">
-              <label className="block text-sm text-slate-300 mb-3">孩子的兴趣爱好</label>
+            <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-sm">
+              <label className="block text-sm text-slate-600 mb-3">孩子的兴趣爱好</label>
               <div className="flex flex-wrap gap-2">
                 {interestTags.map((tag) => (
                   <button
@@ -482,8 +482,8 @@ export default function SettingsPage() {
                     onClick={() => toggleInterest(tag)}
                     className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
                       settings.interests.includes(tag)
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                        ? 'bg-purple-500 text-white'
+                        : 'bg-purple-100 text-purple-700 hover:bg-purple-200'
                     }`}
                   >
                     {tag}
@@ -497,13 +497,13 @@ export default function SettingsPage() {
                 value={settings.interestsCustom}
                 onChange={(e) => updateSettings({ interestsCustom: e.target.value })}
                 placeholder="其他兴趣爱好（选填）"
-                className="w-full mt-3 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500"
+                className="w-full mt-3 bg-purple-50 border border-purple-200 rounded-lg px-3 py-2 text-slate-800 placeholder-slate-400 text-sm focus:outline-none focus:border-purple-400"
               />
             </div>
 
             {/* 成就徽章 */}
-            <div className="bg-slate-800 rounded-xl p-4">
-              <label className="block text-sm text-slate-300 mb-3">
+            <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-sm">
+              <label className="block text-sm text-slate-600 mb-3">
                 成就徽章 ({unlockedAchievements.length}/{achievements.length})
               </label>
 
@@ -513,11 +513,11 @@ export default function SettingsPage() {
                   {unlockedAchievements.map((achievement) => (
                     <div
                       key={achievement.id}
-                      className="flex flex-col items-center p-2 bg-indigo-900/30 rounded-lg border border-indigo-500/30"
+                      className="flex flex-col items-center p-2 bg-purple-100 rounded-lg border border-purple-200"
                       title={achievement.description}
                     >
                       <span className="text-2xl mb-1">{achievement.icon}</span>
-                      <span className="text-xs text-slate-300 text-center">{achievement.name}</span>
+                      <span className="text-xs text-slate-700 text-center">{achievement.name}</span>
                     </div>
                   ))}
                 </div>
@@ -529,25 +529,25 @@ export default function SettingsPage() {
                   {lockedAchievements.map((achievement) => (
                     <div
                       key={achievement.id}
-                      className="flex flex-col items-center p-2 bg-slate-900/50 rounded-lg border border-slate-700 opacity-50"
+                      className="flex flex-col items-center p-2 bg-slate-100 rounded-lg border border-slate-200 opacity-50"
                       title={achievement.description}
                     >
                       <span className="text-2xl mb-1 grayscale">{achievement.icon}</span>
-                      <span className="text-xs text-slate-500 text-center">{achievement.name}</span>
+                      <span className="text-xs text-slate-400 text-center">{achievement.name}</span>
                     </div>
                   ))}
                 </div>
               )}
 
               {achievements.length === 0 && (
-                <p className="text-slate-500 text-sm text-center py-4">暂无成就数据</p>
+                <p className="text-slate-400 text-sm text-center py-4">暂无成就数据</p>
               )}
             </div>
 
             {/* 返回按钮 */}
             <button
               onClick={() => setIsParentMode(false)}
-              className="w-full py-3 bg-slate-700 rounded-xl text-slate-300 hover:bg-slate-600 transition-colors"
+              className="w-full py-3 bg-purple-100 rounded-xl text-purple-700 hover:bg-purple-200 transition-colors"
             >
               返回
             </button>
@@ -557,9 +557,9 @@ export default function SettingsPage() {
 
       {/* 密码输入模态框 */}
       {showParentPanel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-sm bg-slate-800 rounded-2xl border border-slate-700 p-6">
-            <h3 className="text-lg font-semibold mb-4">请输入家长密码</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-purple-900/30 p-4">
+          <div className="w-full max-w-sm bg-white rounded-2xl border border-purple-100 p-6">
+            <h3 className="text-lg font-semibold text-slate-800 mb-4">请输入家长密码</h3>
             <input
               type="password"
               value={passwordInput}
@@ -569,13 +569,13 @@ export default function SettingsPage() {
               }}
               onKeyDown={(e) => e.key === 'Enter' && handlePasswordSubmit()}
               placeholder="输入密码"
-              className={`w-full bg-slate-900 border rounded-lg px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none ${
-                passwordError ? 'border-red-500' : 'border-slate-700 focus:border-indigo-500'
+              className={`w-full bg-purple-50 border rounded-lg px-3 py-2 text-slate-800 placeholder-slate-400 focus:outline-none ${
+                passwordError ? 'border-red-400' : 'border-purple-200 focus:border-purple-400'
               }`}
               autoFocus
             />
             {passwordError && (
-              <p className="text-red-400 text-sm mt-2">密码错误，请重试</p>
+              <p className="text-red-500 text-sm mt-2">密码错误，请重试</p>
             )}
             <div className="flex gap-3 mt-4">
               <button
@@ -584,13 +584,13 @@ export default function SettingsPage() {
                   setPasswordInput('');
                   setPasswordError(false);
                 }}
-                className="flex-1 py-2 bg-slate-700 rounded-lg text-slate-300 hover:bg-slate-600"
+                className="flex-1 py-2 bg-purple-100 rounded-lg text-purple-700 hover:bg-purple-200"
               >
                 取消
               </button>
               <button
                 onClick={handlePasswordSubmit}
-                className="flex-1 py-2 bg-indigo-600 rounded-lg text-white hover:bg-indigo-500"
+                className="flex-1 py-2 bg-purple-500 rounded-lg text-white hover:bg-purple-600"
               >
                 确认
               </button>

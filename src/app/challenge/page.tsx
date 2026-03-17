@@ -138,15 +138,15 @@ export default function ChallengePage() {
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-slate-900 text-slate-100">
+    <div className="flex flex-col h-full overflow-hidden bg-gradient-to-b from-purple-50 to-fuchsia-50 text-slate-800">
       {/* 顶部区域 */}
       <header className="flex-none">
-        <div className="h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-white/5">
-          <h1 className="text-lg font-semibold">🎯 表达挑战</h1>
+        <div className="h-14 flex items-center px-4 bg-white/80 backdrop-blur border-b border-purple-100">
+          <h1 className="text-lg font-semibold text-purple-900">✨ 友谊任务</h1>
         </div>
 
-        {/* 分类筛选 - 胶囊样式 */}
-        <div className="px-4 py-3 border-b border-white/5 overflow-x-auto">
+        {/* 分类筛选 - 彩色胶囊样式 */}
+        <div className="px-4 py-3 border-b border-purple-100 overflow-x-auto bg-white/50">
           <div className="flex gap-2">
             {categories.map((cat) => (
               <button
@@ -154,8 +154,8 @@ export default function ChallengePage() {
                 onClick={() => setSelectedCategory(cat.key)}
                 className={`flex-shrink-0 px-5 py-2 rounded-full text-sm font-medium transition-all ${
                   selectedCategory === cat.key
-                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25'
-                    : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                    ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/25'
+                    : 'bg-white text-slate-600 hover:bg-purple-100 border border-purple-100'
                 }`}
               >
                 {cat.label}
@@ -171,7 +171,7 @@ export default function ChallengePage() {
           <button
             key={challenge.id}
             onClick={() => openChallenge(challenge)}
-            className="w-full text-left bg-gradient-to-br from-slate-800 to-slate-800/50 rounded-[24px] p-5 border border-slate-700/50 hover:border-indigo-500/50 transition-all relative overflow-hidden group"
+            className="w-full text-left bg-white rounded-[24px] p-5 border border-purple-50 shadow-sm hover:shadow-md hover:shadow-purple-100 transition-all relative overflow-hidden group"
           >
             {/* 装饰性背景 emoji */}
             <span className="absolute right-4 bottom-2 text-6xl opacity-10 group-hover:opacity-15 transition-opacity">
@@ -181,17 +181,17 @@ export default function ChallengePage() {
             <div className="flex items-start justify-between gap-3 relative z-10">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-sm">{difficultyStars(challenge.difficulty)}</span>
-                  <span className="bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full text-xs font-bold border border-indigo-500/30">
+                  <span className="bg-yellow-100 text-yellow-700 rounded-full px-2 py-0.5 text-sm">{difficultyStars(challenge.difficulty)}</span>
+                  <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-bold">
                     {categories.find((c) => c.key === challenge.category)?.label || challenge.category}
                   </span>
                 </div>
-                <h3 className="font-semibold text-slate-100 mb-1">{challenge.title}</h3>
-                <p className="text-sm text-slate-400 truncate">
+                <h3 className="font-semibold text-slate-800 mb-1">{challenge.title}</h3>
+                <p className="text-sm text-slate-500 truncate">
                   {challenge.scenario.slice(0, 40)}...
                 </p>
               </div>
-              <span className="text-slate-500 text-xl group-hover:text-indigo-400 transition-colors">›</span>
+              <span className="text-slate-400 text-xl group-hover:text-purple-500 transition-colors">›</span>
             </div>
           </button>
         ))}
@@ -199,19 +199,19 @@ export default function ChallengePage() {
 
       {/* 挑战详情模态框 */}
       {selectedChallenge && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-slate-800/95 backdrop-blur-xl rounded-[24px] border border-white/10">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-purple-900/30 backdrop-blur-sm p-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white/95 backdrop-blur-xl rounded-[24px] border border-purple-100">
             {/* 模态框头部 */}
-            <div className="sticky top-0 bg-slate-800/95 backdrop-blur-xl border-b border-white/5 p-4 flex items-center justify-between">
+            <div className="sticky top-0 bg-white/95 backdrop-blur-xl border-b border-purple-100 p-4 flex items-center justify-between">
               <div>
-                <div className="text-sm text-slate-400 mb-1">
+                <div className="text-sm text-slate-500 mb-1">
                   {difficultyStars(selectedChallenge.difficulty)}
                 </div>
-                <h2 className="text-lg font-semibold">{selectedChallenge.title}</h2>
+                <h2 className="text-lg font-semibold text-slate-800">{selectedChallenge.title}</h2>
               </div>
               <button
                 onClick={closeChallenge}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-purple-50 hover:bg-purple-100 transition-colors text-slate-600"
               >
                 ✕
               </button>
@@ -220,16 +220,16 @@ export default function ChallengePage() {
             {/* 模态框内容 */}
             <div className="p-4 space-y-4">
               {/* 场景描述 */}
-              <div className="bg-black/20 rounded-2xl p-4 border border-white/5">
+              <div className="bg-purple-50 rounded-2xl p-4 border border-purple-100">
                 <div className="flex items-start gap-3">
-                  <p className="flex-1 text-slate-200 leading-relaxed">{selectedChallenge.scenario}</p>
+                  <p className="flex-1 text-slate-700 leading-relaxed">{selectedChallenge.scenario}</p>
                   {ttsSupported && (
                     <button
                       onClick={handlePlayScenario}
                       className={`flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full transition-all ${
                         isSpeaking
-                          ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/25'
-                          : 'bg-white/5 hover:bg-white/10 text-slate-300'
+                          ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/25'
+                          : 'bg-white hover:bg-purple-100 text-purple-600 border border-purple-100'
                       }`}
                       title={isSpeaking ? '停止朗读' : '朗读场景'}
                     >
@@ -243,12 +243,12 @@ export default function ChallengePage() {
               <div>
                 <button
                   onClick={() => setShowHint(!showHint)}
-                  className="text-indigo-400 hover:text-indigo-300 text-sm"
+                  className="text-purple-600 hover:text-purple-700 text-sm"
                 >
                   {showHint ? '▼ 收起提示' : '💡 需要提示？'}
                 </button>
                 {showHint && (
-                  <div className="mt-2 text-sm text-slate-400 bg-black/20 rounded-xl p-3 border border-white/5">
+                  <div className="mt-2 text-sm text-slate-600 bg-purple-50 rounded-xl p-3 border border-purple-100">
                     {selectedChallenge.hint}
                   </div>
                 )}
@@ -262,7 +262,7 @@ export default function ChallengePage() {
                     value={isListening && transcript ? transcript : userAnswer}
                     onChange={(e) => setUserAnswer(e.target.value)}
                     placeholder={isListening ? '我在听...' : speechSupported ? '写下你的回答，或按住🎤说话...' : '写下你的回答...'}
-                    className={`w-full bg-black/20 border border-white/10 rounded-2xl p-4 text-slate-100 placeholder-slate-500 resize-none focus:outline-none focus:border-indigo-500 transition-all ${
+                    className={`w-full bg-white border border-purple-200 rounded-2xl p-4 text-slate-800 placeholder-slate-400 resize-none focus:outline-none focus:border-purple-400 transition-all ${
                       speechSupported ? 'pr-14' : ''
                     }`}
                     style={{ height: '8rem' }}
@@ -278,7 +278,7 @@ export default function ChallengePage() {
                       className={`absolute right-3 bottom-3 w-10 h-10 flex items-center justify-center rounded-full transition-all ${
                         isListening
                           ? 'bg-red-500 animate-pulse'
-                          : 'bg-white/5 hover:bg-white/10'
+                          : 'bg-purple-100 hover:bg-purple-200'
                       }`}
                       disabled={isSubmitting}
                       title={isListening ? '正在听...' : '按住说话'}
@@ -292,8 +292,8 @@ export default function ChallengePage() {
                   disabled={!userAnswer.trim() || isSubmitting}
                   className={`mt-3 w-full py-3 rounded-full font-medium transition-all ${
                     userAnswer.trim() && !isSubmitting
-                      ? 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/25'
-                      : 'bg-white/5 text-slate-500'
+                      ? 'bg-purple-500 text-white hover:bg-purple-600 shadow-lg shadow-purple-500/25'
+                      : 'bg-slate-100 text-slate-400'
                   }`}
                 >
                   {isSubmitting ? '提交中...' : '提交回答'}
@@ -302,20 +302,20 @@ export default function ChallengePage() {
 
               {/* AI 反馈 */}
               {aiFeedback && (
-                <div className="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-4">
+                <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">💬</span>
-                    <span className="font-medium">AI 反馈</span>
-                    <span className="ml-auto text-sm text-slate-400">
+                    <span className="font-medium text-slate-800">AI 反馈</span>
+                    <span className="ml-auto text-sm text-slate-500">
                       评分：{aiFeedback.quality_score}/5
                     </span>
                   </div>
-                  <p className="text-slate-200">{aiFeedback.coach_reply}</p>
+                  <p className="text-slate-700">{aiFeedback.coach_reply}</p>
 
                   {aiFeedback.needs_correction && aiFeedback.model_sentence && (
-                    <div className="mt-3 pt-3 border-t border-indigo-500/30">
-                      <p className="text-sm text-slate-400 mb-1">更合适的表达：</p>
-                      <p className="text-slate-200">「{aiFeedback.model_sentence}」</p>
+                    <div className="mt-3 pt-3 border-t border-purple-200">
+                      <p className="text-sm text-slate-500 mb-1">更合适的表达：</p>
+                      <p className="text-slate-700">「{aiFeedback.model_sentence}」</p>
                     </div>
                   )}
                 </div>
@@ -323,15 +323,15 @@ export default function ChallengePage() {
 
               {/* 参考答案 */}
               {showAnswer && (
-                <div className="bg-black/20 rounded-2xl p-4 border border-white/5">
+                <div className="bg-purple-50 rounded-2xl p-4 border border-purple-100">
                   <button
                     onClick={() => setShowAnswer(!showAnswer)}
-                    className="text-slate-400 hover:text-slate-300 text-sm"
+                    className="text-slate-500 hover:text-slate-600 text-sm"
                   >
                     {showAnswer ? '▼ 隐藏参考答案' : '📖 查看参考答案'}
                   </button>
                   {showAnswer && (
-                    <p className="mt-2 text-slate-300">{selectedChallenge.exampleAnswer}</p>
+                    <p className="mt-2 text-slate-600">{selectedChallenge.exampleAnswer}</p>
                   )}
                 </div>
               )}
@@ -344,7 +344,7 @@ export default function ChallengePage() {
                     setAiFeedback(null);
                     setShowAnswer(false);
                   }}
-                  className="w-full py-2 text-slate-400 hover:text-slate-300 text-sm"
+                  className="w-full py-2 text-slate-500 hover:text-slate-600 text-sm"
                 >
                   重新回答
                 </button>

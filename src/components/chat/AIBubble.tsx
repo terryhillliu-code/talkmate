@@ -34,8 +34,8 @@ export function AIBubble({ message }: AIBubbleProps) {
 
   return (
     <div className="self-start max-w-[85%]">
-      {/* 主气泡 - 半透明质感 */}
-      <div className="bg-slate-800/80 backdrop-blur-sm text-slate-100 rounded-2xl rounded-tl-sm border border-white/5 px-4 py-3 shadow-sm">
+      {/* 主气泡 - 白色明亮质感 */}
+      <div className="bg-white text-slate-700 rounded-2xl rounded-tl-sm border border-purple-100 px-4 py-3 shadow-sm">
         <p className="leading-relaxed">{message.content}</p>
       </div>
 
@@ -44,16 +44,16 @@ export function AIBubble({ message }: AIBubbleProps) {
         <div className="mt-2">
           <button
             onClick={handleExpandToggle}
-            className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
+            className="text-xs text-purple-500 hover:text-purple-600 transition-colors"
           >
             {isExpanded ? '▼ 收起' : '💡 看看怎么说更酷？'}
           </button>
 
           {/* 展开的纠正内容 */}
           {isExpanded && (
-            <div className="mt-2 bg-indigo-500/10 backdrop-blur-sm border border-indigo-500/30 rounded-xl px-4 py-3 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="mt-2 bg-purple-50 border border-purple-200 rounded-xl px-4 py-3 animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="flex items-start justify-between gap-3">
-                <p className="text-slate-200 text-sm leading-relaxed">
+                <p className="text-purple-800 text-sm leading-relaxed">
                   「{message.aiData?.model_sentence}」
                 </p>
                 {ttsSupported && (
@@ -61,8 +61,8 @@ export function AIBubble({ message }: AIBubbleProps) {
                     onClick={handleSpeak}
                     className={`flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full transition-all ${
                       isSpeaking
-                        ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/25'
-                        : 'bg-white/5 hover:bg-white/10 text-slate-300'
+                        ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/25'
+                        : 'bg-purple-100 hover:bg-purple-200 text-purple-600'
                     }`}
                   >
                     🔊

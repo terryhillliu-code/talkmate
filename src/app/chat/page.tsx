@@ -49,13 +49,13 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-slate-900 text-slate-100">
+    <div className="flex flex-col h-full overflow-hidden bg-gradient-to-b from-purple-50 to-fuchsia-50 text-slate-800">
       {/* 成就通知 */}
       <AchievementToastManager queue={achievementQueue} onClear={clearAchievementQueue} />
 
       {/* 顶部导航 */}
-      <header className="flex-none h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-slate-800">
-        <h1 className="text-lg font-semibold">⚡️ TalkMate</h1>
+      <header className="flex-none h-14 flex items-center px-4 bg-white/80 backdrop-blur-xl border-b border-purple-100">
+        <h1 className="text-lg font-semibold text-purple-900">✨ TalkMate</h1>
       </header>
 
       {/* 消息区 */}
@@ -64,11 +64,11 @@ export default function ChatPage() {
 
         {/* 思考中状态 */}
         {isThinking && (
-          <div className="flex items-center gap-2 text-slate-400">
+          <div className="flex items-center gap-2 text-purple-400">
             <div className="flex gap-1">
-              <span className="w-2 h-2 bg-slate-500 rounded-full animate-pulse" />
-              <span className="w-2 h-2 bg-slate-500 rounded-full animate-pulse [animation-delay:150ms]" />
-              <span className="w-2 h-2 bg-slate-500 rounded-full animate-pulse [animation-delay:300ms]" />
+              <span className="w-2 h-2 bg-purple-400 rounded-full animate-pulse" />
+              <span className="w-2 h-2 bg-purple-400 rounded-full animate-pulse [animation-delay:150ms]" />
+              <span className="w-2 h-2 bg-purple-400 rounded-full animate-pulse [animation-delay:300ms]" />
             </div>
             <span className="text-sm">正在想...</span>
           </div>
@@ -76,7 +76,7 @@ export default function ChatPage() {
       </main>
 
       {/* 输入区 */}
-      <footer className="flex-none p-4 bg-slate-900 border-t border-slate-800 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <footer className="flex-none p-4 bg-white/60 backdrop-blur-xl border-t border-purple-100 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <InputArea onAchievementUnlocked={handleAchievementUnlocked} />
       </footer>
     </div>
