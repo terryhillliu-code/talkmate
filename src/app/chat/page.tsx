@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useChatStore } from '@/store/useChatStore';
+import { InputArea } from '@/components/chat/InputArea';
 
 export default function ChatPage() {
   const { messages, isThinking } = useChatStore();
@@ -61,18 +62,8 @@ export default function ChatPage() {
       </main>
 
       {/* 输入区 */}
-      <footer className="flex-none p-4 bg-slate-900 border-t border-slate-800">
-        {/* InputArea 组件占位 */}
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            placeholder="说点什么..."
-            className="flex-1 px-4 py-3 bg-slate-800 rounded-full text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-          <button className="px-4 py-3 bg-indigo-600 rounded-full text-white hover:bg-indigo-500 transition-colors">
-            发送
-          </button>
-        </div>
+      <footer className="flex-none p-4 bg-slate-900 border-t border-slate-800 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <InputArea />
       </footer>
     </div>
   );
