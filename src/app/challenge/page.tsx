@@ -5,6 +5,7 @@ import { challenges, getChallengesByCategory } from '@/data/challenges';
 import { Challenge, AIResponse } from '@/lib/types';
 import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
+import { useAchievements } from '@/hooks/useAchievements';
 
 // 分类配置
 const categories = [
@@ -37,6 +38,9 @@ export default function ChallengePage() {
 
   // TTS 朗读功能
   const { isSupported: ttsSupported, isSpeaking, speak, stop } = useTextToSpeech();
+
+  // 成就系统
+  const { recordChallengeCompleted } = useAchievements();
 
   // 语音输入功能
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -123,6 +127,9 @@ export default function ChallengePage() {
       const data: AIResponse = await response.json();
       setAiFeedback(data);
       setShowAnswer(true);
+
+      // 记录挑战完成
+      recordChallengeCompleted();
     } catch (error) {
       console.error('提交失败:', error);
     } finally {
