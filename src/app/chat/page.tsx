@@ -1,14 +1,17 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useChatStore } from '@/store/useChatStore';
 import { InputArea } from '@/components/chat/InputArea';
 import { MessageList } from '@/components/chat/MessageList';
+import { AchievementToastManager } from '@/components/AchievementToast';
 import { getSessions } from '@/lib/storage';
+import { Achievement } from '@/lib/types';
 
 export default function ChatPage() {
   const { messages, isThinking, setMessages, setSessionId } = useChatStore();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [achievementQueue, setAchievementQueue] = useState<Achievement[]>([]);
 
   // 页面加载时恢复最近未完成的对话
   useEffect(() => {
@@ -35,8 +38,21 @@ export default function ChatPage() {
     }
   }, [messages, isThinking]);
 
+  // 处理成就解锁
+  const handleAchievementUnlocked = (newAchievements: Achievement[]) => {
+    setAchievementQueue((prev) => [...prev, ...newAchievements]);
+  };
+
+  // 清空成就队列
+  const clearAchievementQueue = () => {
+    setAchievementQueue([]);
+  };
+
   return (
     <div className="flex flex-col h-dvh overflow-hidden bg-slate-900 text-slate-100">
+      {/* 成就通知 */}
+      <AchievementToastManager queue={achievementQueue} onClear={clearAchievementQueue} />
+
       {/* 顶部导航 */}
       <header className="flex-none h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-slate-800">
         <h1 className="text-lg font-semibold">⚡️ TalkMate</h1>
@@ -61,7 +77,7 @@ export default function ChatPage() {
 
       {/* 输入区 */}
       <footer className="flex-none p-4 bg-slate-900 border-t border-slate-800 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-        <InputArea />
+        <InputArea onAchievementUnlocked={handleAchievementUnlocked} />
       </footer>
     </div>
   );

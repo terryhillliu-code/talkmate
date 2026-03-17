@@ -3,11 +3,13 @@
 import { useState, useRef, useCallback } from 'react';
 import { useChatStore } from '@/store/useChatStore';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
+import { useAchievements } from '@/hooks/useAchievements';
 import { AIResponse, Session, Message } from '@/lib/types';
 import { getSettings, saveSession, saveStats, getStats } from '@/lib/storage';
 
 interface InputAreaProps {
   onSend?: () => void;
+  onAchievementUnlocked?: (achievements: import('@/lib/types').Achievement[]) => void;
 }
 
 // 生成会话摘要
@@ -65,7 +67,7 @@ function updateStats() {
   saveStats(newStats);
 }
 
-export function InputArea({ onSend }: InputAreaProps) {
+export function InputArea({ onSend, onAchievementUnlocked }: InputAreaProps) {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -79,6 +81,9 @@ export function InputArea({ onSend }: InputAreaProps) {
     currentSessionId,
     setSessionId,
   } = useChatStore();
+
+  // 成就系统
+  const { checkAndUnlock, updateConsecutiveCorrect } = useAchievements();
 
   // 语音识别
   const { isSupported: speechSupported, isListening, transcript, startListening, stopListening } =
@@ -148,6 +153,9 @@ export function InputArea({ onSend }: InputAreaProps) {
       const aiData: AIResponse = await response.json();
       addAIMessage(aiData.coach_reply, aiData);
 
+      // 更新连续正确轮数
+      updateConsecutiveCorrect(aiData.needs_correction);
+
       // 保存会话到 localStorage
       // 需要等待 state 更新后获取最新 messages
       setTimeout(() => {
@@ -170,6 +178,12 @@ export function InputArea({ onSend }: InputAreaProps) {
 
           saveSession(session);
           updateStats();
+
+          // 检测成就
+          const newAchievements = checkAndUnlock(latestMessages);
+          if (newAchievements.length > 0 && onAchievementUnlocked) {
+            onAchievementUnlocked(newAchievements);
+          }
         }
       }, 0);
 

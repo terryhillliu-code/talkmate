@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Message } from '@/lib/types';
 import { useTextToSpeech } from '@/hooks/useTextToSpeech';
+import { useAchievements } from '@/hooks/useAchievements';
 
 interface AIBubbleProps {
   message: Message;
@@ -11,6 +12,7 @@ interface AIBubbleProps {
 export function AIBubble({ message }: AIBubbleProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { isSupported: ttsSupported, speak, isSpeaking, stop } = useTextToSpeech();
+  const { recordCorrectionClick } = useAchievements();
 
   const hasCorrection = message.aiData?.needs_correction && message.aiData?.model_sentence;
 
@@ -20,6 +22,14 @@ export function AIBubble({ message }: AIBubbleProps) {
     } else if (message.aiData?.model_sentence) {
       speak(message.aiData.model_sentence);
     }
+  };
+
+  const handleExpandToggle = () => {
+    // 首次展开时记录点击
+    if (!isExpanded) {
+      recordCorrectionClick();
+    }
+    setIsExpanded(!isExpanded);
   };
 
   return (
@@ -33,7 +43,7 @@ export function AIBubble({ message }: AIBubbleProps) {
       {hasCorrection && (
         <div className="w-full">
           <button
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={handleExpandToggle}
             className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
           >
             {isExpanded ? '▼ 收起' : '💡 看看怎么说更酷？'}

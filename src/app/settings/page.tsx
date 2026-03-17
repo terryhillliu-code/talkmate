@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Settings, ThemeColor } from '@/lib/types';
-import { getSettings, saveSettings, getStats } from '@/lib/storage';
+import { Settings, ThemeColor, Achievement } from '@/lib/types';
+import { getSettings, saveSettings, getStats, STORAGE_KEYS } from '@/lib/storage';
+import { achievementDefinitions } from '@/data/achievements';
 
 // 预设兴趣标签
 const interestTags = [
@@ -41,6 +42,7 @@ export default function SettingsPage() {
   const [passwordError, setPasswordError] = useState(false);
   const [isParentMode, setIsParentMode] = useState(false);
   const [stats, setStats] = useState({ totalSessions: 0, totalDays: 0 });
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
 
   // 加载设置
   useEffect(() => {
@@ -55,7 +57,48 @@ export default function SettingsPage() {
       totalSessions: savedStats.totalSessions,
       totalDays: savedStats.totalDays,
     });
+
+    // 加载成就
+    loadAchievements();
   }, []);
+
+  // 加载成就状态
+  const loadAchievements = () => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEYS.ACHIEVEMENTS);
+      if (stored) {
+        const unlockedList = JSON.parse(stored) as Array<{ id: string; unlockedAt: string }>;
+        const unlockedMap = new Map(unlockedList.map((a) => [a.id, a.unlockedAt]));
+
+        const allAchievements = achievementDefinitions.map((def) => ({
+          id: def.id,
+          name: def.name,
+          icon: def.icon,
+          description: def.description,
+          unlockedAt: unlockedMap.get(def.id),
+        }));
+
+        setAchievements(allAchievements);
+      } else {
+        // 初始化成就列表
+        setAchievements(
+          achievementDefinitions.map((def) => ({
+            id: def.id,
+            name: def.name,
+            icon: def.icon,
+            description: def.description,
+            unlockedAt: undefined,
+          }))
+        );
+      }
+    } catch (e) {
+      console.error('Failed to load achievements:', e);
+    }
+  };
+
+  // 已解锁的成就
+  const unlockedAchievements = achievements.filter((a) => a.unlockedAt);
+  const lockedAchievements = achievements.filter((a) => !a.unlockedAt);
 
   // 保存设置
   const updateSettings = (updates: Partial<Settings>) => {
@@ -222,6 +265,49 @@ export default function SettingsPage() {
                   <p className="text-xs text-slate-500">练习天数</p>
                 </div>
               </div>
+            </div>
+
+            {/* 成就徽章 */}
+            <div className="bg-slate-800 rounded-xl p-4">
+              <label className="block text-sm text-slate-300 mb-3">
+                成就徽章 ({unlockedAchievements.length}/{achievements.length})
+              </label>
+
+              {/* 已解锁的成就 */}
+              {unlockedAchievements.length > 0 && (
+                <div className="grid grid-cols-4 gap-3 mb-3">
+                  {unlockedAchievements.map((achievement) => (
+                    <div
+                      key={achievement.id}
+                      className="flex flex-col items-center p-2 bg-indigo-900/30 rounded-lg border border-indigo-500/30"
+                      title={achievement.description}
+                    >
+                      <span className="text-2xl mb-1">{achievement.icon}</span>
+                      <span className="text-xs text-slate-300 text-center">{achievement.name}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* 未解锁的成就 */}
+              {lockedAchievements.length > 0 && (
+                <div className="grid grid-cols-4 gap-3">
+                  {lockedAchievements.map((achievement) => (
+                    <div
+                      key={achievement.id}
+                      className="flex flex-col items-center p-2 bg-slate-900/50 rounded-lg border border-slate-700 opacity-50"
+                      title={achievement.description}
+                    >
+                      <span className="text-2xl mb-1 grayscale">{achievement.icon}</span>
+                      <span className="text-xs text-slate-500 text-center">{achievement.name}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {achievements.length === 0 && (
+                <p className="text-slate-500 text-sm text-center py-4">暂无成就数据</p>
+              )}
             </div>
 
             {/* 返回按钮 */}
