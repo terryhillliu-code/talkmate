@@ -1,11 +1,12 @@
 import { create } from 'zustand';
-import { Message, AIResponse } from '@/lib/types';
+import { Message, AIResponse, Session } from '@/lib/types';
 
 interface ChatState {
   // 状态
   messages: Message[];
   isThinking: boolean;      // AI 是否正在生成回复
   isListening: boolean;     // 麦克风是否在收音
+  currentSessionId: string | null;  // 当前会话 ID
 
   // Actions
   addMessage: (msg: Omit<Message, 'id' | 'timestamp'>) => void;
@@ -14,6 +15,8 @@ interface ChatState {
   setThinking: (status: boolean) => void;
   setListening: (status: boolean) => void;
   clearHistory: () => void;
+  setMessages: (messages: Message[]) => void;  // 恢复对话时使用
+  setSessionId: (id: string | null) => void;
 
   // 获取最近 N 轮对话（用于发送给 AI 作为上下文）
   getRecentMessages: (count: number) => Message[];
@@ -23,6 +26,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   messages: [],
   isThinking: false,
   isListening: false,
+  currentSessionId: null,
 
   addMessage: (msg) => set((state) => ({
     messages: [
@@ -49,7 +53,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   setListening: (status) => set({ isListening: status }),
 
-  clearHistory: () => set({ messages: [] }),
+  clearHistory: () => set({ messages: [], currentSessionId: null }),
+
+  setMessages: (messages) => set({ messages }),
+
+  setSessionId: (id) => set({ currentSessionId: id }),
 
   getRecentMessages: (count) => {
     const { messages } = get();

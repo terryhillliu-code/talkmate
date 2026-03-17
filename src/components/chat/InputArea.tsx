@@ -1,22 +1,84 @@
 'use client';
 
-'use client';
-
 import { useState, useRef, useCallback } from 'react';
 import { useChatStore } from '@/store/useChatStore';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
-import { AIResponse } from '@/lib/types';
+import { AIResponse, Session, Message } from '@/lib/types';
+import { getSettings, saveSession, saveStats, getStats } from '@/lib/storage';
 
 interface InputAreaProps {
   onSend?: () => void;
+}
+
+// 生成会话摘要
+function generateSummary(messages: Message[]): Session['summary'] {
+  const aiMessages = messages.filter((m) => m.role === 'assistant' && m.aiData);
+
+  const totalRounds = aiMessages.length;
+  const correctCount = aiMessages.filter((m) => m.aiData && !m.aiData.needs_correction).length;
+  const avgQualityScore =
+    totalRounds > 0
+      ? aiMessages.reduce((sum, m) => sum + (m.aiData?.quality_score || 0), 0) / totalRounds
+      : 0;
+
+  const errorTags = Array.from(
+    new Set(aiMessages.flatMap((m) => m.aiData?.error_tags || []))
+  );
+
+  const focusAreas = Array.from(
+    new Set(aiMessages.map((m) => m.aiData?.focus).filter(Boolean) as string[])
+  );
+
+  return {
+    totalRounds,
+    correctCount,
+    avgQualityScore: Math.round(avgQualityScore * 10) / 10,
+    errorTags,
+    focusAreas,
+  };
+}
+
+// 更新练习统计
+function updateStats() {
+  const stats = getStats();
+  const today = new Date().toISOString().split('T')[0];
+
+  const newStats = {
+    ...stats,
+    totalSessions: stats.totalSessions + 1,
+    lastPracticeDate: today,
+  };
+
+  // 检查是否是新的一天
+  if (stats.lastPracticeDate !== today) {
+    newStats.totalDays = stats.totalDays + 1;
+    // 更新连续天数
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    if (stats.lastPracticeDate === yesterday) {
+      newStats.currentStreak = stats.currentStreak + 1;
+    } else {
+      newStats.currentStreak = 1;
+    }
+    newStats.longestStreak = Math.max(newStats.longestStreak, newStats.currentStreak);
+  }
+
+  saveStats(newStats);
 }
 
 export function InputArea({ onSend }: InputAreaProps) {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const { messages, addUserMessage, addAIMessage, isThinking, setThinking, getRecentMessages } =
-    useChatStore();
+  const {
+    messages,
+    addUserMessage,
+    addAIMessage,
+    isThinking,
+    setThinking,
+    getRecentMessages,
+    currentSessionId,
+    setSessionId,
+  } = useChatStore();
 
   // 语音识别
   const { isSupported: speechSupported, isListening, transcript, startListening, stopListening } =
@@ -57,6 +119,9 @@ export function InputArea({ onSend }: InputAreaProps) {
       // 获取最近 10 轮消息作为上下文
       const recentMessages = getRecentMessages(10);
 
+      // 获取用户设置
+      const settings = getSettings();
+
       // 调用 API
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -66,6 +131,13 @@ export function InputArea({ onSend }: InputAreaProps) {
             role: m.role,
             content: m.content,
           })),
+          settings: settings
+            ? {
+                nickname: settings.nickname,
+                interests: settings.interests,
+                interestsCustom: settings.interestsCustom,
+              }
+            : undefined,
         }),
       });
 
@@ -75,6 +147,31 @@ export function InputArea({ onSend }: InputAreaProps) {
 
       const aiData: AIResponse = await response.json();
       addAIMessage(aiData.coach_reply, aiData);
+
+      // 保存会话到 localStorage
+      // 需要等待 state 更新后获取最新 messages
+      setTimeout(() => {
+        const latestMessages = useChatStore.getState().messages;
+        if (latestMessages.length > 0) {
+          // 确保有会话 ID
+          let sessionId = useChatStore.getState().currentSessionId;
+          if (!sessionId) {
+            sessionId = crypto.randomUUID();
+            useChatStore.getState().setSessionId(sessionId);
+          }
+
+          const session: Session = {
+            id: sessionId,
+            date: new Date().toISOString(),
+            type: 'chat',
+            messages: latestMessages,
+            summary: generateSummary(latestMessages),
+          };
+
+          saveSession(session);
+          updateStats();
+        }
+      }, 0);
 
       if (onSend) onSend();
     } catch (error) {

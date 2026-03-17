@@ -4,10 +4,29 @@ import { useEffect, useRef } from 'react';
 import { useChatStore } from '@/store/useChatStore';
 import { InputArea } from '@/components/chat/InputArea';
 import { MessageList } from '@/components/chat/MessageList';
+import { getSessions } from '@/lib/storage';
 
 export default function ChatPage() {
-  const { messages, isThinking } = useChatStore();
+  const { messages, isThinking, setMessages, setSessionId } = useChatStore();
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // 页面加载时恢复最近未完成的对话
+  useEffect(() => {
+    // 只在 messages 为空时恢复
+    if (messages.length > 0) return;
+
+    const sessions = getSessions();
+    if (sessions.length === 0) return;
+
+    // 找到最近的 chat 类型会话
+    const lastChatSession = sessions.find((s) => s.type === 'chat');
+    if (!lastChatSession || lastChatSession.messages.length === 0) return;
+
+    // 恢复对话
+    setMessages(lastChatSession.messages);
+    setSessionId(lastChatSession.id);
+    console.log('Restored session:', lastChatSession.id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 消息变化时自动滚动到底部
   useEffect(() => {
