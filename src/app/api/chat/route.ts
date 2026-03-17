@@ -46,17 +46,15 @@ export async function POST(request: NextRequest) {
     });
 
     // 查找 type 为 "text" 的内容（content 数组可能包含 thinking 和 text）
-    const textContent = response.content.find(
-      (block): block is { type: 'text'; text: string } => block.type === 'text'
-    );
+    const textBlock = response.content.find((block) => block.type === 'text');
 
-    if (!textContent || !textContent.text) {
+    if (!textBlock || textBlock.type !== 'text') {
       console.error('AI 回复格式异常，未找到 text 类型内容');
       return NextResponse.json(generateFallbackResponse());
     }
 
     // 解析 JSON（带容错）
-    const aiResponse = extractJSONFromText(textContent.text);
+    const aiResponse = extractJSONFromText(textBlock.text);
 
     return NextResponse.json(aiResponse);
 
