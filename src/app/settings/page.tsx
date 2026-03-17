@@ -233,7 +233,7 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col h-full overflow-hidden bg-slate-900 text-slate-100">
       {/* 顶部导航 */}
-      <header className="flex-none h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-slate-800">
+      <header className="flex-none h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-white/5">
         <h1 className="text-lg font-semibold">⚙️ 设置</h1>
         {isParentMode && (
           <button
@@ -254,19 +254,19 @@ export default function SettingsPage() {
               <h2 className="text-sm text-slate-400 font-medium">个人设置</h2>
 
               {/* 昵称设置 */}
-              <div className="bg-slate-800 rounded-xl p-4">
+              <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
                 <label className="block text-sm text-slate-300 mb-2">昵称</label>
                 <input
                   type="text"
                   value={settings.nickname}
                   onChange={(e) => updateSettings({ nickname: e.target.value })}
                   placeholder="输入你的昵称"
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-all"
                 />
               </div>
 
               {/* 主题色 */}
-              <div className="bg-slate-800 rounded-xl p-4">
+              <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
                 <label className="block text-sm text-slate-300 mb-3">主题色</label>
                 <div className="flex gap-3">
                   {themeColors.map((color) => (
@@ -275,8 +275,8 @@ export default function SettingsPage() {
                       onClick={() => updateSettings({ theme: color.key })}
                       className={`w-12 h-12 rounded-full ${color.bgClass} transition-all ${
                         settings.theme === color.key
-                          ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-800'
-                          : ''
+                          ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-900 shadow-lg'
+                          : 'opacity-60 hover:opacity-100'
                       }`}
                       title={color.label}
                     />
@@ -287,7 +287,7 @@ export default function SettingsPage() {
               {/* 深色模式切换 */}
               <button
                 onClick={() => updateSettings({ darkMode: !settings.darkMode })}
-                className="w-full bg-slate-800 rounded-xl p-4 flex items-center justify-between hover:bg-slate-750 transition-colors border border-slate-700"
+                className="w-full bg-white/5 rounded-2xl p-4 flex items-center justify-between hover:bg-white/10 transition-all border border-white/5"
               >
                 <div className="text-left">
                   <p className="text-slate-300">深色模式</p>
@@ -314,10 +314,10 @@ export default function SettingsPage() {
               <h2 className="text-sm text-slate-400 font-medium">家长专区</h2>
               <button
                 onClick={() => setShowParentPanel(true)}
-                className="w-full bg-slate-800 rounded-xl p-4 text-left hover:bg-slate-750 transition-colors border border-slate-700"
+                className="w-full bg-gradient-to-r from-slate-800 to-slate-900 rounded-2xl p-4 text-left hover:border-orange-500/50 transition-all border border-orange-500/20"
               >
                 <span className="text-lg">🔐</span>
-                <span className="ml-2">家长入口</span>
+                <span className="ml-2 text-orange-200/80">家长入口</span>
               </button>
             </section>
           </>

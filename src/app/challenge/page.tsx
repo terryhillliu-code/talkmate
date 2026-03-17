@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef } from 'react';
 import { challenges, getChallengesByCategory } from '@/data/challenges';
 import { Challenge, AIResponse } from '@/lib/types';
 import { useTextToSpeech } from '@/hooks/useTextToSpeech';
@@ -16,12 +16,12 @@ const categories = [
   { key: 'emotion', label: '情绪' },
 ] as const;
 
-// 类别颜色映射
-const categoryColors: Record<string, string> = {
-  daily: 'bg-blue-500/20 text-blue-400',
-  school: 'bg-green-500/20 text-green-400',
-  social: 'bg-purple-500/20 text-purple-400',
-  emotion: 'bg-orange-500/20 text-orange-400',
+// 类别装饰 emoji
+const categoryEmojis: Record<string, string> = {
+  daily: '☀️',
+  school: '🏫',
+  social: '👋',
+  emotion: '💭',
 };
 
 // 难度星星
@@ -141,21 +141,21 @@ export default function ChallengePage() {
     <div className="flex flex-col h-full overflow-hidden bg-slate-900 text-slate-100">
       {/* 顶部区域 */}
       <header className="flex-none">
-        <div className="h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-slate-800">
+        <div className="h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-white/5">
           <h1 className="text-lg font-semibold">🎯 表达挑战</h1>
         </div>
 
-        {/* 分类筛选 */}
-        <div className="px-4 py-3 border-b border-slate-800 overflow-x-auto">
+        {/* 分类筛选 - 胶囊样式 */}
+        <div className="px-4 py-3 border-b border-white/5 overflow-x-auto">
           <div className="flex gap-2">
             {categories.map((cat) => (
               <button
                 key={cat.key}
                 onClick={() => setSelectedCategory(cat.key)}
-                className={`flex-shrink-0 px-4 py-2 rounded-full text-sm transition-colors ${
+                className={`flex-shrink-0 px-5 py-2 rounded-full text-sm font-medium transition-all ${
                   selectedCategory === cat.key
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25'
+                    : 'bg-white/5 text-slate-300 hover:bg-white/10'
                 }`}
               >
                 {cat.label}
@@ -165,30 +165,33 @@ export default function ChallengePage() {
         </div>
       </header>
 
-      {/* 挑战列表 */}
-      <main className="flex-1 overflow-y-auto p-4 space-y-3">
+      {/* 挑战列表 - 游戏化卡片 */}
+      <main className="flex-1 overflow-y-auto p-4 space-y-5">
         {filteredChallenges.map((challenge) => (
           <button
             key={challenge.id}
             onClick={() => openChallenge(challenge)}
-            className="w-full text-left bg-slate-800 rounded-xl p-4 border border-slate-700 hover:border-indigo-500/50 transition-colors"
+            className="w-full text-left bg-gradient-to-br from-slate-800 to-slate-800/50 rounded-[24px] p-5 border border-slate-700/50 hover:border-indigo-500/50 transition-all relative overflow-hidden group"
           >
-            <div className="flex items-start justify-between gap-3">
+            {/* 装饰性背景 emoji */}
+            <span className="absolute right-4 bottom-2 text-6xl opacity-10 group-hover:opacity-15 transition-opacity">
+              {categoryEmojis[challenge.category] || '💬'}
+            </span>
+
+            <div className="flex items-start justify-between gap-3 relative z-10">
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-2">
                   <span className="text-sm">{difficultyStars(challenge.difficulty)}</span>
-                  <span
-                    className={`text-xs px-2 py-0.5 rounded ${categoryColors[challenge.category]}`}
-                  >
+                  <span className="bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full text-xs font-bold border border-indigo-500/30">
                     {categories.find((c) => c.key === challenge.category)?.label || challenge.category}
                   </span>
                 </div>
-                <h3 className="font-medium text-slate-100 mb-1">{challenge.title}</h3>
+                <h3 className="font-semibold text-slate-100 mb-1">{challenge.title}</h3>
                 <p className="text-sm text-slate-400 truncate">
-                  {challenge.scenario.slice(0, 30)}...
+                  {challenge.scenario.slice(0, 40)}...
                 </p>
               </div>
-              <span className="text-slate-500 text-xl">›</span>
+              <span className="text-slate-500 text-xl group-hover:text-indigo-400 transition-colors">›</span>
             </div>
           </button>
         ))}
@@ -196,10 +199,10 @@ export default function ChallengePage() {
 
       {/* 挑战详情模态框 */}
       {selectedChallenge && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-slate-800 rounded-2xl border border-slate-700">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-slate-800/95 backdrop-blur-xl rounded-[24px] border border-white/10">
             {/* 模态框头部 */}
-            <div className="sticky top-0 bg-slate-800 border-b border-slate-700 p-4 flex items-center justify-between">
+            <div className="sticky top-0 bg-slate-800/95 backdrop-blur-xl border-b border-white/5 p-4 flex items-center justify-between">
               <div>
                 <div className="text-sm text-slate-400 mb-1">
                   {difficultyStars(selectedChallenge.difficulty)}
@@ -208,7 +211,7 @@ export default function ChallengePage() {
               </div>
               <button
                 onClick={closeChallenge}
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-700 hover:bg-slate-600"
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
               >
                 ✕
               </button>
@@ -217,16 +220,16 @@ export default function ChallengePage() {
             {/* 模态框内容 */}
             <div className="p-4 space-y-4">
               {/* 场景描述 */}
-              <div className="bg-slate-900/50 rounded-xl p-4">
+              <div className="bg-black/20 rounded-2xl p-4 border border-white/5">
                 <div className="flex items-start gap-3">
                   <p className="flex-1 text-slate-200 leading-relaxed">{selectedChallenge.scenario}</p>
                   {ttsSupported && (
                     <button
                       onClick={handlePlayScenario}
-                      className={`flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full transition-colors ${
+                      className={`flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full transition-all ${
                         isSpeaking
-                          ? 'bg-indigo-500 text-white'
-                          : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
+                          ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/25'
+                          : 'bg-white/5 hover:bg-white/10 text-slate-300'
                       }`}
                       title={isSpeaking ? '停止朗读' : '朗读场景'}
                     >
@@ -245,7 +248,7 @@ export default function ChallengePage() {
                   {showHint ? '▼ 收起提示' : '💡 需要提示？'}
                 </button>
                 {showHint && (
-                  <div className="mt-2 text-sm text-slate-400 bg-slate-900/50 rounded-lg p-3">
+                  <div className="mt-2 text-sm text-slate-400 bg-black/20 rounded-xl p-3 border border-white/5">
                     {selectedChallenge.hint}
                   </div>
                 )}
@@ -259,7 +262,7 @@ export default function ChallengePage() {
                     value={isListening && transcript ? transcript : userAnswer}
                     onChange={(e) => setUserAnswer(e.target.value)}
                     placeholder={isListening ? '我在听...' : speechSupported ? '写下你的回答，或按住🎤说话...' : '写下你的回答...'}
-                    className={`w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-slate-100 placeholder-slate-500 resize-none focus:outline-none focus:border-indigo-500 ${
+                    className={`w-full bg-black/20 border border-white/10 rounded-2xl p-4 text-slate-100 placeholder-slate-500 resize-none focus:outline-none focus:border-indigo-500 transition-all ${
                       speechSupported ? 'pr-14' : ''
                     }`}
                     style={{ height: '8rem' }}
@@ -275,7 +278,7 @@ export default function ChallengePage() {
                       className={`absolute right-3 bottom-3 w-10 h-10 flex items-center justify-center rounded-full transition-all ${
                         isListening
                           ? 'bg-red-500 animate-pulse'
-                          : 'bg-slate-700 hover:bg-slate-600'
+                          : 'bg-white/5 hover:bg-white/10'
                       }`}
                       disabled={isSubmitting}
                       title={isListening ? '正在听...' : '按住说话'}
@@ -287,10 +290,10 @@ export default function ChallengePage() {
                 <button
                   onClick={handleSubmit}
                   disabled={!userAnswer.trim() || isSubmitting}
-                  className={`mt-2 w-full py-3 rounded-xl font-medium transition-colors ${
+                  className={`mt-3 w-full py-3 rounded-full font-medium transition-all ${
                     userAnswer.trim() && !isSubmitting
-                      ? 'bg-indigo-600 text-white hover:bg-indigo-500'
-                      : 'bg-slate-700 text-slate-500'
+                      ? 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/25'
+                      : 'bg-white/5 text-slate-500'
                   }`}
                 >
                   {isSubmitting ? '提交中...' : '提交回答'}
@@ -299,7 +302,7 @@ export default function ChallengePage() {
 
               {/* AI 反馈 */}
               {aiFeedback && (
-                <div className="bg-indigo-900/30 border border-indigo-500/30 rounded-xl p-4">
+                <div className="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">💬</span>
                     <span className="font-medium">AI 反馈</span>
@@ -320,7 +323,7 @@ export default function ChallengePage() {
 
               {/* 参考答案 */}
               {showAnswer && (
-                <div className="bg-slate-900/50 rounded-xl p-4">
+                <div className="bg-black/20 rounded-2xl p-4 border border-white/5">
                   <button
                     onClick={() => setShowAnswer(!showAnswer)}
                     className="text-slate-400 hover:text-slate-300 text-sm"

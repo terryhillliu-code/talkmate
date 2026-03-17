@@ -34,8 +34,8 @@ export function AIBubble({ message }: AIBubbleProps) {
 
   return (
     <div className="self-start max-w-[85%]">
-      {/* 主气泡 */}
-      <div className="bg-slate-800 text-slate-100 rounded-2xl rounded-tl-sm border border-slate-700/50 px-4 py-3 shadow-sm">
+      {/* 主气泡 - 半透明质感 */}
+      <div className="bg-slate-800/80 backdrop-blur-sm text-slate-100 rounded-2xl rounded-tl-sm border border-white/5 px-4 py-3 shadow-sm">
         <p className="leading-relaxed">{message.content}</p>
       </div>
 
@@ -51,7 +51,7 @@ export function AIBubble({ message }: AIBubbleProps) {
 
           {/* 展开的纠正内容 */}
           {isExpanded && (
-            <div className="mt-2 bg-indigo-900/40 border border-indigo-500/30 rounded-xl px-4 py-3 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="mt-2 bg-indigo-500/10 backdrop-blur-sm border border-indigo-500/30 rounded-xl px-4 py-3 animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-slate-200 text-sm leading-relaxed">
                   「{message.aiData?.model_sentence}」
@@ -59,10 +59,10 @@ export function AIBubble({ message }: AIBubbleProps) {
                 {ttsSupported && (
                   <button
                     onClick={handleSpeak}
-                    className={`flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full transition-colors ${
+                    className={`flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full transition-all ${
                       isSpeaking
-                        ? 'bg-indigo-500 text-white'
-                        : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
+                        ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/25'
+                        : 'bg-white/5 hover:bg-white/10 text-slate-300'
                     }`}
                   >
                     🔊
