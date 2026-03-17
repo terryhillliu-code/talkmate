@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Settings, ThemeColor, Achievement } from '@/lib/types';
-import { getSettings, saveSettings, getStats, STORAGE_KEYS } from '@/lib/storage';
+import { useState, useEffect, useMemo } from 'react';
+import { Settings, ThemeColor, Achievement, Session, ErrorTag } from '@/lib/types';
+import { getSettings, saveSettings, getStats, getSessions, STORAGE_KEYS } from '@/lib/storage';
 import { achievementDefinitions } from '@/data/achievements';
 
 // 预设兴趣标签
@@ -35,14 +35,35 @@ const defaultSettings: Settings = {
   interestsCustom: '',
 };
 
+// 错误类型正向表述映射
+const errorTagLabels: Record<ErrorTag, string> = {
+  MISSING_SUBJECT: '补全主语',
+  WORD_ORDER: '理顺语序',
+  FRAGMENTED: '完整表达',
+  VAGUE_EXPRESSION: '清晰表达',
+  MISSING_OBJECT: '补全宾语',
+  MISSING_REASON: '说明原因',
+  TENSE_CONFUSION: '时间表达',
+};
+
+// 获取日期显示文本
+function formatDateDisplay(dateStr: string): string {
+  const date = new Date(dateStr);
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  return `${month}/${day}`;
+}
+
 export default function SettingsPage() {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [showParentPanel, setShowParentPanel] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [passwordError, setPasswordError] = useState(false);
   const [isParentMode, setIsParentMode] = useState(false);
-  const [stats, setStats] = useState({ totalSessions: 0, totalDays: 0 });
+  const [stats, setStats] = useState({ totalSessions: 0, totalDays: 0, currentStreak: 0, longestStreak: 0 });
   const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null);
 
   // 加载设置
   useEffect(() => {
@@ -56,7 +77,13 @@ export default function SettingsPage() {
     setStats({
       totalSessions: savedStats.totalSessions,
       totalDays: savedStats.totalDays,
+      currentStreak: savedStats.currentStreak || 0,
+      longestStreak: savedStats.longestStreak || 0,
     });
+
+    // 加载 sessions
+    const savedSessions = getSessions();
+    setSessions(savedSessions);
 
     // 加载成就
     loadAchievements();
@@ -99,6 +126,82 @@ export default function SettingsPage() {
   // 已解锁的成就
   const unlockedAchievements = achievements.filter((a) => a.unlockedAt);
   const lockedAchievements = achievements.filter((a) => !a.unlockedAt);
+
+  // 计算练习统计
+  const practiceStats = useMemo(() => {
+    const completedChallenges = sessions.filter(s => s.type === 'challenge').length;
+
+    // 统计错误类型出现次数
+    const errorCounts: Record<ErrorTag, number> = {
+      MISSING_SUBJECT: 0,
+      WORD_ORDER: 0,
+      FRAGMENTED: 0,
+      VAGUE_EXPRESSION: 0,
+      MISSING_OBJECT: 0,
+      MISSING_REASON: 0,
+      TENSE_CONFUSION: 0,
+    };
+
+    sessions.forEach(session => {
+      session.summary.errorTags.forEach(tag => {
+        errorCounts[tag]++;
+      });
+    });
+
+    return {
+      completedChallenges,
+      errorCounts,
+    };
+  }, [sessions]);
+
+  // 最近7次 session 的质量分（用于趋势图）
+  const recentSessions = useMemo(() => {
+    return sessions.slice(0, 7).reverse();
+  }, [sessions]);
+
+  // 生成周报文案
+  const weeklyReport = useMemo(() => {
+    if (sessions.length === 0) {
+      return '还没有练习记录，开始聊天吧！';
+    }
+
+    // 本周练习数据
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    const weekSessions = sessions.filter(s => new Date(s.date) >= oneWeekAgo);
+
+    if (weekSessions.length === 0) {
+      return '本周还没有练习，继续加油！';
+    }
+
+    const practiceDays = new Set(weekSessions.map(s => s.date.split('T')[0])).size;
+    const totalRounds = weekSessions.reduce((sum, s) => sum + s.summary.totalRounds, 0);
+
+    // 统计本周错误类型
+    const weekErrorCounts: Record<ErrorTag, number> = {
+      MISSING_SUBJECT: 0,
+      WORD_ORDER: 0,
+      FRAGMENTED: 0,
+      VAGUE_EXPRESSION: 0,
+      MISSING_OBJECT: 0,
+      MISSING_REASON: 0,
+      TENSE_CONFUSION: 0,
+    };
+    weekSessions.forEach(session => {
+      session.summary.errorTags.forEach(tag => {
+        weekErrorCounts[tag]++;
+      });
+    });
+
+    // 找出最需要练习的技能
+    const topError = Object.entries(weekErrorCounts)
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1])[0];
+
+    const improvingSkill = topError ? errorTagLabels[topError[0] as ErrorTag] : null;
+
+    return `本周练习了 ${practiceDays} 天，聊了 ${totalRounds} 轮对话。${improvingSkill ? `正在提升的技能是${improvingSkill}。` : ''}继续加油！`;
+  }, [sessions]);
 
   // 保存设置
   const updateSettings = (updates: Partial<Settings>) => {
@@ -220,8 +323,154 @@ export default function SettingsPage() {
           </>
         ) : (
           /* 家长面板 */
-          <section className="space-y-6">
-            <h2 className="text-sm text-slate-400 font-medium">家长管理面板</h2>
+          <section className="space-y-4">
+            <h2 className="text-sm text-slate-400 font-medium">成长报告</h2>
+
+            {/* 练习统计卡片 */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="bg-slate-800 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-indigo-400">{stats.totalDays}</p>
+                <p className="text-xs text-slate-400">总练习天数</p>
+              </div>
+              <div className="bg-slate-800 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-emerald-400">{stats.currentStreak}</p>
+                <p className="text-xs text-slate-400">当前连胜</p>
+              </div>
+              <div className="bg-slate-800 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-amber-400">{stats.longestStreak}</p>
+                <p className="text-xs text-slate-400">最长连胜</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-slate-800 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-slate-100">{stats.totalSessions}</p>
+                <p className="text-xs text-slate-400">总对话轮数</p>
+              </div>
+              <div className="bg-slate-800 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-slate-100">{practiceStats.completedChallenges}</p>
+                <p className="text-xs text-slate-400">完成挑战数</p>
+              </div>
+            </div>
+
+            {/* 表达质量趋势 */}
+            <div className="bg-slate-800 rounded-xl p-4">
+              <label className="block text-sm text-slate-300 mb-3">表达质量趋势</label>
+              {recentSessions.length > 0 ? (
+                <div className="flex items-end justify-between gap-2 h-32">
+                  {recentSessions.map((session, index) => {
+                    const score = session.summary.avgQualityScore;
+                    const heightPercent = (score / 5) * 100;
+                    const barColor = score >= 4 ? 'bg-emerald-500' : score >= 3 ? 'bg-amber-500' : 'bg-orange-500';
+                    return (
+                      <div key={session.id || index} className="flex flex-col items-center flex-1">
+                        <div className="flex-1 w-full flex items-end">
+                          <div
+                            className={`w-full ${barColor} rounded-t transition-all`}
+                            style={{ height: `${heightPercent}%` }}
+                          />
+                        </div>
+                        <span className="text-xs text-slate-500 mt-1">{formatDateDisplay(session.date)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-slate-500 text-sm text-center py-6">暂无练习数据</p>
+              )}
+            </div>
+
+            {/* 常见问题类型 */}
+            <div className="bg-slate-800 rounded-xl p-4">
+              <label className="block text-sm text-slate-300 mb-3">练习重点</label>
+              {Object.values(practiceStats.errorCounts).some(v => v > 0) ? (
+                <div className="space-y-3">
+                  {Object.entries(practiceStats.errorCounts)
+                    .filter(([, count]) => count > 0)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([tag, count]) => {
+                      const maxCount = Math.max(...Object.values(practiceStats.errorCounts));
+                      const percent = (count / maxCount) * 100;
+                      return (
+                        <div key={tag}>
+                          <div className="flex justify-between text-sm mb-1">
+                            <span className="text-slate-300">正在练习：{errorTagLabels[tag as ErrorTag]}</span>
+                            <span className="text-slate-500">{count}次</span>
+                          </div>
+                          <div className="h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-indigo-500 rounded-full transition-all"
+                              style={{ width: `${percent}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              ) : (
+                <p className="text-slate-500 text-sm text-center py-4">表现出色，继续保持！</p>
+              )}
+            </div>
+
+            {/* 最近对话记录 */}
+            <div className="bg-slate-800 rounded-xl p-4">
+              <label className="block text-sm text-slate-300 mb-3">最近对话</label>
+              {sessions.length > 0 ? (
+                <div className="space-y-2">
+                  {sessions.slice(0, 5).map((session) => (
+                    <div key={session.id} className="bg-slate-900/50 rounded-lg">
+                      <button
+                        onClick={() => setExpandedSessionId(expandedSessionId === session.id ? null : session.id)}
+                        className="w-full p-3 flex justify-between items-center text-left"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm text-slate-300">
+                            {new Date(session.date).toLocaleDateString('zh-CN')}
+                          </span>
+                          <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-400">
+                            {session.type === 'challenge' ? '挑战' : '聊天'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-slate-500">{session.summary.totalRounds}轮</span>
+                          <span className="text-sm font-medium text-indigo-400">
+                            {session.summary.avgQualityScore.toFixed(1)}分
+                          </span>
+                          <span className="text-slate-500 text-xs">{expandedSessionId === session.id ? '▼' : '▶'}</span>
+                        </div>
+                      </button>
+                      {expandedSessionId === session.id && (
+                        <div className="px-3 pb-3 space-y-2 border-t border-slate-700 pt-2">
+                          {session.messages.filter(m => m.role === 'user').slice(0, 3).map((msg, idx) => {
+                            const aiMsg = session.messages.find(
+                              m => m.role === 'assistant' && m.timestamp > msg.timestamp
+                            );
+                            return (
+                              <div key={msg.id} className="text-sm">
+                                <div className="text-slate-300">💬 {msg.content}</div>
+                                {aiMsg?.aiData?.model_sentence && (
+                                  <div className="text-slate-500 text-xs mt-1 pl-4">
+                                    💡 {aiMsg.aiData.model_sentence}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-slate-500 text-sm text-center py-4">暂无对话记录</p>
+              )}
+            </div>
+
+            {/* 周报 */}
+            <div className="bg-slate-800 rounded-xl p-4">
+              <label className="block text-sm text-slate-300 mb-2">本周小结</label>
+              <p className="text-slate-100 text-sm leading-relaxed">{weeklyReport}</p>
+            </div>
 
             {/* 兴趣配置 */}
             <div className="bg-slate-800 rounded-xl p-4">
@@ -250,21 +499,6 @@ export default function SettingsPage() {
                 placeholder="其他兴趣爱好（选填）"
                 className="w-full mt-3 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500"
               />
-            </div>
-
-            {/* 练习统计 */}
-            <div className="bg-slate-800 rounded-xl p-4">
-              <label className="block text-sm text-slate-300 mb-3">练习统计</label>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-                  <p className="text-2xl font-bold text-indigo-400">{stats.totalSessions}</p>
-                  <p className="text-xs text-slate-500">总对话轮数</p>
-                </div>
-                <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-                  <p className="text-2xl font-bold text-emerald-400">{stats.totalDays}</p>
-                  <p className="text-xs text-slate-500">练习天数</p>
-                </div>
-              </div>
             </div>
 
             {/* 成就徽章 */}
