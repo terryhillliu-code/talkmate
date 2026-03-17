@@ -1,7 +1,284 @@
+'use client';
+
+import { useState } from 'react';
+import { challenges, getChallengesByCategory } from '@/data/challenges';
+import { Challenge, AIResponse } from '@/lib/types';
+
+// 分类配置
+const categories = [
+  { key: 'all', label: '全部' },
+  { key: 'daily', label: '日常' },
+  { key: 'school', label: '学校' },
+  { key: 'social', label: '社交' },
+  { key: 'emotion', label: '情绪' },
+] as const;
+
+// 类别颜色映射
+const categoryColors: Record<string, string> = {
+  daily: 'bg-blue-500/20 text-blue-400',
+  school: 'bg-green-500/20 text-green-400',
+  social: 'bg-purple-500/20 text-purple-400',
+  emotion: 'bg-orange-500/20 text-orange-400',
+};
+
+// 难度星星
+const difficultyStars = (level: 1 | 2 | 3) => '⭐'.repeat(level);
+
 export default function ChallengePage() {
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null);
+  const [userAnswer, setUserAnswer] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [aiFeedback, setAiFeedback] = useState<AIResponse | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const [showAnswer, setShowAnswer] = useState(false);
+
+  // 筛选后的挑战列表
+  const filteredChallenges =
+    selectedCategory === 'all'
+      ? challenges
+      : getChallengesByCategory(selectedCategory as Challenge['category']);
+
+  // 打开挑战详情
+  const openChallenge = (challenge: Challenge) => {
+    setSelectedChallenge(challenge);
+    setUserAnswer('');
+    setAiFeedback(null);
+    setShowHint(false);
+    setShowAnswer(false);
+  };
+
+  // 关闭挑战详情
+  const closeChallenge = () => {
+    setSelectedChallenge(null);
+  };
+
+  // 提交回答
+  const handleSubmit = async () => {
+    if (!userAnswer.trim() || !selectedChallenge || isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      // 构建挑战场景的 system prompt
+      const challengePrompt = `
+你是一个语言教练，正在给孩子做表达挑战练习。
+
+挑战场景：${selectedChallenge.scenario}
+
+评估孩子的回答：
+1. 是否把话说清楚了？有没有缺主语、语序混乱等问题？
+2. 内容是否完整？有没有遗漏重要信息？
+3. 表达是否自然流畅？
+
+返回 JSON 格式：
+{
+  "intent": "孩子想表达的意思",
+  "child_text_clean": "整理后的孩子原话",
+  "model_sentence": "更好的表达方式",
+  "coach_reply": "给孩子的反馈（指出做得好的地方和可以改进的地方，最多2句）",
+  "tts_text": "反馈的朗读文本",
+  "focus": "这次表达的训练重点",
+  "error_tags": ["错误标签"],
+  "quality_score": 1到5,
+  "needs_correction": true或false,
+  "next_step": "continue"
+}
+`;
+
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [{ role: 'user' as const, content: userAnswer }],
+          settings: { interestsCustom: challengePrompt },
+        }),
+      });
+
+      const data: AIResponse = await response.json();
+      setAiFeedback(data);
+      setShowAnswer(true);
+    } catch (error) {
+      console.error('提交失败:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-5rem)]">
-      <h1 className="text-2xl font-semibold text-slate-100">挑战页</h1>
+    <div className="flex flex-col h-dvh overflow-hidden bg-slate-900 text-slate-100">
+      {/* 顶部区域 */}
+      <header className="flex-none">
+        <div className="h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-slate-800">
+          <h1 className="text-lg font-semibold">🎯 表达挑战</h1>
+        </div>
+
+        {/* 分类筛选 */}
+        <div className="px-4 py-3 border-b border-slate-800 overflow-x-auto">
+          <div className="flex gap-2">
+            {categories.map((cat) => (
+              <button
+                key={cat.key}
+                onClick={() => setSelectedCategory(cat.key)}
+                className={`flex-shrink-0 px-4 py-2 rounded-full text-sm transition-colors ${
+                  selectedCategory === cat.key
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      {/* 挑战列表 */}
+      <main className="flex-1 overflow-y-auto p-4 space-y-3">
+        {filteredChallenges.map((challenge) => (
+          <button
+            key={challenge.id}
+            onClick={() => openChallenge(challenge)}
+            className="w-full text-left bg-slate-800 rounded-xl p-4 border border-slate-700 hover:border-indigo-500/50 transition-colors"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-sm">{difficultyStars(challenge.difficulty)}</span>
+                  <span
+                    className={`text-xs px-2 py-0.5 rounded ${categoryColors[challenge.category]}`}
+                  >
+                    {categories.find((c) => c.key === challenge.category)?.label || challenge.category}
+                  </span>
+                </div>
+                <h3 className="font-medium text-slate-100 mb-1">{challenge.title}</h3>
+                <p className="text-sm text-slate-400 truncate">
+                  {challenge.scenario.slice(0, 30)}...
+                </p>
+              </div>
+              <span className="text-slate-500 text-xl">›</span>
+            </div>
+          </button>
+        ))}
+      </main>
+
+      {/* 挑战详情模态框 */}
+      {selectedChallenge && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-slate-800 rounded-2xl border border-slate-700">
+            {/* 模态框头部 */}
+            <div className="sticky top-0 bg-slate-800 border-b border-slate-700 p-4 flex items-center justify-between">
+              <div>
+                <div className="text-sm text-slate-400 mb-1">
+                  {difficultyStars(selectedChallenge.difficulty)}
+                </div>
+                <h2 className="text-lg font-semibold">{selectedChallenge.title}</h2>
+              </div>
+              <button
+                onClick={closeChallenge}
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-700 hover:bg-slate-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* 模态框内容 */}
+            <div className="p-4 space-y-4">
+              {/* 场景描述 */}
+              <div className="bg-slate-900/50 rounded-xl p-4">
+                <p className="text-slate-200 leading-relaxed">{selectedChallenge.scenario}</p>
+              </div>
+
+              {/* 提示区域 */}
+              <div>
+                <button
+                  onClick={() => setShowHint(!showHint)}
+                  className="text-indigo-400 hover:text-indigo-300 text-sm"
+                >
+                  {showHint ? '▼ 收起提示' : '💡 需要提示？'}
+                </button>
+                {showHint && (
+                  <div className="mt-2 text-sm text-slate-400 bg-slate-900/50 rounded-lg p-3">
+                    {selectedChallenge.hint}
+                  </div>
+                )}
+              </div>
+
+              {/* 输入区域 */}
+              <div>
+                <textarea
+                  value={userAnswer}
+                  onChange={(e) => setUserAnswer(e.target.value)}
+                  placeholder="写下你的回答..."
+                  className="w-full h-32 bg-slate-900 border border-slate-700 rounded-xl p-3 text-slate-100 placeholder-slate-500 resize-none focus:outline-none focus:border-indigo-500"
+                  disabled={isSubmitting}
+                />
+                <button
+                  onClick={handleSubmit}
+                  disabled={!userAnswer.trim() || isSubmitting}
+                  className={`mt-2 w-full py-3 rounded-xl font-medium transition-colors ${
+                    userAnswer.trim() && !isSubmitting
+                      ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                      : 'bg-slate-700 text-slate-500'
+                  }`}
+                >
+                  {isSubmitting ? '提交中...' : '提交回答'}
+                </button>
+              </div>
+
+              {/* AI 反馈 */}
+              {aiFeedback && (
+                <div className="bg-indigo-900/30 border border-indigo-500/30 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-lg">💬</span>
+                    <span className="font-medium">AI 反馈</span>
+                    <span className="ml-auto text-sm text-slate-400">
+                      评分：{aiFeedback.quality_score}/5
+                    </span>
+                  </div>
+                  <p className="text-slate-200">{aiFeedback.coach_reply}</p>
+
+                  {aiFeedback.needs_correction && aiFeedback.model_sentence && (
+                    <div className="mt-3 pt-3 border-t border-indigo-500/30">
+                      <p className="text-sm text-slate-400 mb-1">更合适的表达：</p>
+                      <p className="text-slate-200">「{aiFeedback.model_sentence}」</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 参考答案 */}
+              {showAnswer && (
+                <div className="bg-slate-900/50 rounded-xl p-4">
+                  <button
+                    onClick={() => setShowAnswer(!showAnswer)}
+                    className="text-slate-400 hover:text-slate-300 text-sm"
+                  >
+                    {showAnswer ? '▼ 隐藏参考答案' : '📖 查看参考答案'}
+                  </button>
+                  {showAnswer && (
+                    <p className="mt-2 text-slate-300">{selectedChallenge.exampleAnswer}</p>
+                  )}
+                </div>
+              )}
+
+              {/* 重新回答 */}
+              {aiFeedback && (
+                <button
+                  onClick={() => {
+                    setUserAnswer('');
+                    setAiFeedback(null);
+                    setShowAnswer(false);
+                  }}
+                  className="w-full py-2 text-slate-400 hover:text-slate-300 text-sm"
+                >
+                  重新回答
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
