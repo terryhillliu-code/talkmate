@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useChatStore } from '@/store/useChatStore';
 import { InputArea } from '@/components/chat/InputArea';
+import { MessageList } from '@/components/chat/MessageList';
 
 export default function ChatPage() {
   const { messages, isThinking } = useChatStore();
@@ -24,29 +25,7 @@ export default function ChatPage() {
 
       {/* 消息区 */}
       <main ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth p-4 space-y-4">
-        {/* 消息列表占位 */}
-        {messages.length === 0 ? (
-          <div className="flex items-center justify-center h-full text-slate-500">
-            开始和 AI 聊天吧
-          </div>
-        ) : (
-          messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              <div
-                className={`max-w-[80%] px-4 py-2 rounded-2xl ${
-                  message.role === 'user'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-800 text-slate-100'
-                }`}
-              >
-                {message.content}
-              </div>
-            </div>
-          ))
-        )}
+        <MessageList />
 
         {/* 思考中状态 */}
         {isThinking && (
