@@ -13,8 +13,8 @@ export default function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-slate-800/90 backdrop-blur border-t border-slate-700 pb-safe">
-      <div className="flex justify-around items-center h-14">
+    <nav className="flex-none w-full bg-slate-800 border-t border-slate-700">
+      <div className="flex justify-around items-center h-14 pb-[env(safe-area-inset-bottom)]">
         {tabs.map((tab) => {
           const isActive = pathname === tab.href || pathname.startsWith(tab.href + "/");
           return (

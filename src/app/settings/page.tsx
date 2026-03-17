@@ -231,7 +231,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex flex-col h-dvh overflow-hidden bg-slate-900 text-slate-100">
+    <div className="flex flex-col h-full overflow-hidden bg-slate-900 text-slate-100">
       {/* 顶部导航 */}
       <header className="flex-none h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-slate-800">
         <h1 className="text-lg font-semibold">⚙️ 设置</h1>

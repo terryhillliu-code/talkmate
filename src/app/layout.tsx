@@ -14,11 +14,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
-      <body className="bg-slate-900 text-slate-100 antialiased">
-        <div className="min-h-screen pb-20">
-          {children}
+      <body className="bg-slate-950 text-slate-100 antialiased">
+        {/* 居中的移动端容器 */}
+        <div className="mx-auto w-full max-w-2xl h-dvh bg-slate-900 relative shadow-2xl overflow-hidden flex flex-col">
+          <main className="flex-1 overflow-hidden relative">
+            {children}
+          </main>
+          <BottomNav />
         </div>
-        <BottomNav />
       </body>
     </html>
   );

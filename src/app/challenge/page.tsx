@@ -138,7 +138,7 @@ export default function ChallengePage() {
   };
 
   return (
-    <div className="flex flex-col h-dvh overflow-hidden bg-slate-900 text-slate-100">
+    <div className="flex flex-col h-full overflow-hidden bg-slate-900 text-slate-100">
       {/* 顶部区域 */}
       <header className="flex-none">
         <div className="h-14 flex items-center px-4 bg-slate-900/80 backdrop-blur border-b border-slate-800">

@@ -49,7 +49,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-dvh overflow-hidden bg-slate-900 text-slate-100">
+    <div className="flex flex-col h-full overflow-hidden bg-slate-900 text-slate-100">
       {/* 成就通知 */}
       <AchievementToastManager queue={achievementQueue} onClear={clearAchievementQueue} />
 
